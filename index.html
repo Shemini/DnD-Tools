@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Character Ledger — Half-Orc Rogue</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c160e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#1c160e; --panel:#241c12; --panel-alt:#2b2216; --panel-raised:#33291a;
+  --ink:#ecdfc0; --ink-dim:#b3a37e; --ink-faint:#7d7156;
+  --gold:#c9a227; --gold-bright:#e2bb3c; --gold-dim:#3c3113;
+  --green:#5f7a45; --green-bright:#7f9c5f; --green-dim:#26311c;
+  --border:#3b3018; --border-strong:#4e4020;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:#0c0906;font-family:'EB Garamond',serif;display:flex;justify-content:center;padding:24px 10px;}
+
+.phone-frame{width:400px;max-width:100%;height:850px;max-height:92vh;background:var(--bg);border:12px solid #17110a;border-radius:46px;box-shadow:0 0 0 2px #443719, 0 24px 60px rgba(0,0,0,.55);overflow:hidden;position:relative;}
+.phone-notch{width:130px;height:22px;background:#17110a;border-radius:0 0 18px 18px;margin:0 auto;position:relative;z-index:5;}
+.phone-screen{width:100%;height:calc(100% - 22px);overflow-y:auto;color:var(--ink);}
+#app{padding:0 14px 46px;}
+
+@media(max-width:480px){
+  body{padding:0;}
+  .phone-frame{width:100%;height:auto;max-height:none;border:none;border-radius:0;box-shadow:none;}
+  .phone-notch{display:none;}
+  .phone-screen{height:auto;overflow-y:visible;}
+}
+
+.mono{font-family:'IBM Plex Mono',monospace;}
+h1,h2,h3,.stamp-font{font-family:'Cinzel',serif;}
+
+.lang-bar{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 8px;}
+.lang-bar-inner{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-strong);padding-bottom:8px;}
+.lang-app-title{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-faint);}
+.lang-toggle{display:flex;border:1px solid var(--border-strong);border-radius:4px;overflow:hidden;}
+.lang-btn{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.5px;background:var(--panel);color:var(--ink-dim);border:none;padding:5px 10px;cursor:pointer;}
+.lang-btn.active{background:var(--gold-dim);color:var(--gold-bright);}
+.lang-btn:not(:last-child){border-right:1px solid var(--border-strong);}
+
+.masthead{border:1px solid var(--border-strong);background:var(--panel);padding:16px 16px;margin-bottom:12px;position:relative;overflow:hidden;border-radius:6px;}
+.masthead::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--green));}
+.masthead-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.portrait-thumb{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);flex-shrink:0;}
+.portrait-thumb-empty{width:52px;height:52px;border-radius:50%;border:2px dashed var(--border-strong);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--ink-faint);font-size:18px;}
+.file-label{font-size:10px;letter-spacing:2px;color:var(--ink-faint);text-transform:uppercase;margin-bottom:3px;}
+.char-name{font-family:'Cinzel',serif;font-weight:600;font-size:21px;color:var(--gold-bright);margin:0;letter-spacing:0.5px;}
+.char-sub{font-size:13px;color:var(--ink-dim);margin-top:3px;}
+.level-badge{background:var(--gold-dim);border:1px solid var(--gold);color:var(--gold-bright);padding:6px 12px;text-align:center;min-width:56px;border-radius:4px;}
+.level-badge .num{font-family:'Cinzel',serif;font-weight:700;font-size:20px;display:block;line-height:1;}
+.level-badge .lbl{font-size:8px;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);}
+
+.top-stats{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+.top-stat{flex:1;min-width:62px;background:var(--panel-alt);border:1px solid var(--border);padding:6px 6px;text-align:center;border-radius:4px;}
+.top-stat .v{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:var(--ink);}
+.top-stat .l{font-size:9px;letter-spacing:0.5px;text-transform:uppercase;color:var(--ink-faint);margin-top:1px;}
+
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px;}
+.tab-btn{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.2px;background:var(--panel);color:var(--ink-dim);border:1px solid var(--border-strong);padding:9px 3px;cursor:pointer;text-transform:uppercase;border-radius:5px;text-align:center;line-height:1.2;}
+.tab-btn.active{background:var(--gold-dim);color:var(--gold-bright);border-color:var(--gold);}
+
+.panel{border:1px solid var(--border);background:var(--panel);padding:14px 15px;margin-bottom:12px;border-radius:6px;}
+.panel h3{font-family:'Cinzel',serif;font-weight:600;font-size:14px;margin:0 0 12px;color:var(--gold-bright);letter-spacing:0.3px;border-bottom:1px solid var(--border);padding-bottom:7px;}
+.panel h3 .sec{color:var(--ink-faint);font-size:10px;font-weight:400;float:right;font-family:'IBM Plex Mono',monospace;letter-spacing:0.5px;}
+
+.grid{display:grid;gap:8px;}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-6{grid-template-columns:repeat(3,1fr);}
+
+.ability-card{background:var(--panel-alt);border:1px solid var(--border);padding:10px 6px;text-align:center;border-radius:4px;}
+.ability-card .nm{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+.ability-card .score{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:600;margin:3px 0 2px;color:var(--ink);}
+.ability-card .mod{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--green-bright);}
+.ability-card .brk{font-size:8px;color:var(--ink-faint);margin-top:3px;}
+
+input[type=text],input[type=number],input[type=date],select,textarea{
+  background:var(--panel-alt);border:1px solid var(--border-strong);color:var(--ink);
+  font-family:'EB Garamond',serif;font-size:15px;padding:7px 9px;width:100%;border-radius:4px;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);}
+label{font-size:11px;color:var(--ink-dim);display:block;margin-bottom:4px;letter-spacing:0.3px;font-family:'IBM Plex Mono',monospace;}
+.field{margin-bottom:10px;}
+textarea{min-height:80px;resize:vertical;}
+
+button.btn{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.4px;text-transform:uppercase;background:var(--panel-alt);color:var(--ink);border:1px solid var(--border-strong);padding:9px 14px;cursor:pointer;border-radius:4px;}
+button.btn:hover{border-color:var(--gold);color:var(--gold-bright);}
+button.btn-primary{background:var(--green-dim);border-color:var(--green);color:#cfe0b8;}
+button.btn-primary:hover{background:var(--green);color:#fff;}
+button.btn-sm{padding:5px 9px;font-size:10px;}
+button.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--ink-faint);}
+button.btn-ghost:hover{color:var(--ink);border-color:var(--border-strong);}
+button.btn-danger{background:#3a2213;border-color:#8a4a25;color:#e0b088;}
+button.btn-danger:hover{background:#5a3419;}
+button:disabled{opacity:0.4;cursor:not-allowed;}
+
+.skill-row{display:flex;align-items:center;gap:8px;padding:6px 3px;border-bottom:1px solid var(--border);font-size:13px;}
+.skill-row:last-child{border-bottom:none;}
+.skill-row .ab{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--ink-faint);width:26px;text-transform:uppercase;}
+.skill-row .nm{flex:1;}
+.skill-row .bonus{font-family:'IBM Plex Mono',monospace;font-weight:600;width:32px;text-align:right;color:var(--ink);}
+.pips{display:flex;gap:3px;width:22px;}
+.pip{width:8px;height:8px;border-radius:50%;border:1px solid var(--border-strong);}
+.pip.on{background:var(--green);border-color:var(--green);}
+.pip.exp{background:var(--gold);border-color:var(--gold);}
+
+.stamp{display:inline-block;font-family:'Cinzel',serif;font-size:10px;letter-spacing:0.5px;text-transform:uppercase;padding:2px 8px;border:1px solid;border-radius:3px;}
+.stamp-gold{color:#f0d98a;border-color:var(--gold);background:var(--gold-dim);}
+.stamp-green{color:#c3d9a8;border-color:var(--green);background:var(--green-dim);}
+
+.feature-item{padding:9px 0;border-bottom:1px solid var(--border);}
+.feature-item:last-child{border-bottom:none;}
+.feature-item .fh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.feature-item .fname{font-weight:600;font-size:14px;color:var(--ink);}
+.feature-item .fsrc{font-size:9px;color:var(--ink-faint);letter-spacing:0.8px;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;}
+.feature-item .fdesc{font-size:13px;color:var(--ink-dim);margin-top:4px;line-height:1.5;}
+.feature-item .flvl{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);}
+
+.hp-bar-wrap{background:var(--panel-alt);border:1px solid var(--border);height:20px;position:relative;overflow:hidden;margin:7px 0;border-radius:3px;}
+.hp-bar-fill{height:100%;background:var(--green);transition:width .2s;}
+.hp-bar-fill.low{background:#a8432b;}
+.hp-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.6);color:var(--ink);}
+
+.hp-controls{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap;}
+.hp-controls input{width:64px;}
+
+table.item-table{width:100%;border-collapse:collapse;font-size:13px;}
+table.item-table th{text-align:left;font-size:9px;letter-spacing:0.8px;text-transform:uppercase;color:var(--ink-faint);border-bottom:1px solid var(--border-strong);padding:5px 3px;font-family:'IBM Plex Mono',monospace;}
+table.item-table td{padding:6px 3px;border-bottom:1px solid var(--border);vertical-align:middle;}
+table.item-table tr:last-child td{border-bottom:none;}
+.icon-btn{background:none;border:none;color:var(--ink-faint);cursor:pointer;font-size:14px;padding:2px 5px;}
+.icon-btn:hover{color:#c65a3a;}
+
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;}
+.modal{background:var(--panel);border:1px solid var(--border-strong);max-width:100%;width:100%;max-height:78vh;overflow-y:auto;padding:20px;position:relative;border-radius:8px;}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--green));}
+.modal h2{font-family:'Cinzel',serif;font-weight:600;font-size:17px;margin:0 0 4px;color:var(--gold-bright);}
+.modal .sub{font-size:12px;color:var(--ink-faint);margin-bottom:16px;}
+
+.choice-list{display:flex;flex-direction:column;gap:6px;}
+.choice-opt{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel-alt);border:1px solid var(--border);cursor:pointer;font-size:13px;border-radius:4px;}
+.choice-opt.selected{border-color:var(--gold);background:var(--gold-dim);}
+.choice-opt input{width:auto;}
+
+.currency-row{display:flex;gap:6px;}
+.currency-row .field{flex:1;}
+
+.hint{font-size:11px;color:var(--ink-faint);margin-top:4px;}
+.divider{border:none;border-top:1px solid var(--border);margin:12px 0;}
+.empty-note{color:var(--ink-faint);font-size:13px;font-style:italic;padding:10px 0;}
+.setup-step-label{font-size:10px;color:var(--gold);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;font-family:'IBM Plex Mono',monospace;}
+.warn-box{border:1px solid #a8432b;background:#2a1912;color:#e0a488;padding:8px 12px;font-size:12px;margin-bottom:12px;border-radius:4px;}
+.center{text-align:center;}
+.flex-between{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.small{font-size:11px;color:var(--ink-faint);}
+
+.portrait-upload{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.portrait-preview{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);flex-shrink:0;}
+.portrait-preview-empty{width:88px;height:88px;border-radius:50%;border:2px dashed var(--border-strong);display:flex;align-items:center;justify-content:center;color:var(--ink-faint);font-size:11px;text-align:center;flex-shrink:0;}
+
+.log-entry{border-bottom:1px solid var(--border);padding:10px 0;}
+.log-entry:last-child{border-bottom:none;}
+.log-entry .le-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.log-entry .le-title{font-weight:600;font-size:14px;color:var(--ink);}
+.log-entry .le-date{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);}
+.log-entry .le-text{font-size:13px;color:var(--ink-dim);margin-top:4px;line-height:1.55;white-space:pre-wrap;}
+</style>
+</head>
+<body>
+<div class="phone-frame">
+  <div class="phone-notch"></div>
+  <div class="phone-screen"><div id="app"></div></div>
+</div>
+
+<script>
+const T = {
+en:{
+  appTitle:"Character Ledger",
+  tabOverview:"Overview", tabAbilities:"Skills", tabCombat:"Combat", tabFeatures:"Features",
+  tabInventory:"Inventory", tabInfo:"Character", tabNotes:"Notes", tabLevelup:"Level Up",
+  ledgerEntry:"Ledger · Entry", unnamed:"Unnamed Rogue", raceClass:"Half-Orc Rogue · Mastermind",
+  level:"Level", prof:"Prof.", ac:"AC", maxHp:"Max HP", sneak:"Sneak", init:"Init",
+  vitalSigns:"Vital Signs", passivePerc:"Passive Perc.", speed:"Speed", hitDice:"Hit Dice",
+  abilityScores:"Ability Scores", racialTraits:"Racial Traits", halfOrc:"Half-Orc",
+  relentless:"Relentless Endurance", relentlessHint:"Once per long rest — drop to 1 HP instead of 0.",
+  markAvailable:"Mark Available", markUsed:"Mark Used",
+  baseScores:"Base Scores", baseScoresSub:"Dice roll results",
+  baseScoresHint:"Half-Orc bonuses (+2 STR, +1 CON) and Ability Score Improvements are added automatically below.",
+  totals:"Totals & Modifiers", base:"base", race:"race", asi:"asi",
+  savingThrows:"Saving Throws", profRogue:"Proficient (Rogue)", profSlippery:"Proficient (Slippery Mind)", none:"—",
+  skills:"Skills", skillsSub:"Green = prof · Gold = expertise",
+  hitPoints:"Hit Points", amountPh:"amount", damage:"Damage", heal:"Heal", setTemp:"Set Temp",
+  hpHint:"Damage hits temp HP first, then current HP.", temp:"temp",
+  acInit:"Armor Class & Initiative", armorClass:"Armor Class", initBeyond:"Init. bonus (beyond DEX)",
+  acHint:"Suggested unarmored/light:", dependingArmor:"depending on armor worn.",
+  sneakAttack:"Sneak Attack", sneakHint:"Once per turn, on a hit with advantage (or ally within 5 ft), finesse or ranged weapon.",
+  attacks:"Attacks", noWeapons:"No weapons added yet.", addWeapon:"+ Add Weapon",
+  deathSaves:"Death Saves", successes:"Successes", failures:"Failures", reset:"Reset",
+  unlocked:"Unlocked", through:"Through level", upcoming:"Upcoming", preview:"Preview",
+  carryCap:"Carrying Capacity", currency:"Currency", totalValue:"Total value:", gpEquiv:"gp equivalent",
+  items:"Items", item:"Item", qty:"Qty", wt:"Wt", on:"On", noItems:"No items yet.", addItem:"+ Add Item", worn:"Worn",
+  aspect:"Aspect", uploadPortrait:"Upload Portrait", remove:"Remove", noImage:"No image",
+  height:"Height", weight:"Weight", alignment:"Alignment", eyes:"Eyes", hair:"Hair", skin:"Skin",
+  personality:"Personality", personalityTraits:"Personality traits", ideals:"Ideals", bonds:"Bonds", flaws:"Flaws",
+  backstory:"Backstory", pastPeople:"People From the Past", noPastPeople:"No one added yet.", addPerson:"+ Add Person",
+  campaignLog:"Campaign Log", noLogEntries:"No entries yet — log what happens after each session.", addEntry:"+ Add Entry",
+  npcs:"NPCs & Contacts", noNpcs:"No NPCs logged yet.", addNpc:"+ Add NPC",
+  advanceTo:"Advance to Level", noNewFeatures:"No new features at this level — just a hit point increase and Sneak Attack scaling.",
+  beginAdvancement:"Begin Level", advancementSuffix:"Advancement",
+  advancementLog:"Advancement Log", revertTo:"Revert to Level", noAsiYet:"No Ability Score Improvements, feats, or later Expertise picks yet.",
+  expertiseLbl:"Expertise:", ledgerComplete:"Level 20 reached — the ledger is complete.",
+  addAttackTitle:"Add Weapon", addAttackSub:"Attack bonus is calculated for you.",
+  weaponName:"Weapon name", abilityUsed:"Ability used", finesse:"DEX (finesse/ranged)", proficientQ:"Proficient?",
+  yes:"Yes", no:"No", damageDice:"Damage dice", damageType:"Damage type", add:"Add", cancel:"Cancel",
+  addItemTitle:"Add Item", itemName:"Item name", quantity:"Quantity", weightEach:"Weight (lb, each)",
+  equippedQ:"Equipped?", notesOpt:"Notes (optional)",
+  addPersonTitle:"Add Person", addPersonSub:"Someone from your character's past.", relation:"Relation",
+  notesLbl:"Notes",
+  addLogTitle:"Add Log Entry", addLogSub:"What happened in the story.", title:"Title", date:"Date",
+  addNpcTitle:"Add NPC", roleRelation:"Role / relation",
+  revertConfirmSub:"This undoes the hit point roll, Expertise picks, and Ability Score Improvement or feat taken when you advanced to level",
+  revert:"Revert",
+  lvlUpHp:"Hit Points", lvlUpHpSub:"Rogue hit die is d8. Roll it yourself or take the average.",
+  takeAvg:"Take average (5 + CON mod)", enterRoll:"Enter a rolled result (1–8)", rolledValue:"Rolled value", next:"Next",
+  lvlUpExpertise:"Expertise", lvlUpExpertiseSub:"Pick 2 proficiencies to gain expertise (double proficiency bonus).",
+  selected:"selected", notEnough:"Not enough proficient, non-expert skills yet — continue and adjust later.",
+  lvlUpAsi:"Ability Score Improvement", lvlUpAsiSub:"Choose one option.",
+  plusTwoOne:"+2 to one ability score", plusOneTwo:"+1 to two ability scores", takeFeat:"Take a feat instead",
+  abilityScore:"Ability score", ability1:"Ability 1", ability2:"Ability 2", featName:"Feat name", featPh:"e.g. Alert, Lucky, Mobile",
+  confirmLevel:"Confirm Level", reviewBefore:"Review before finalizing.", hpRoll:"Hit point roll", newExpertise:"New expertise",
+  feat:"Feat", abilityIncrease:"Ability increase", finishAdvance:"Confirm & Advance",
+  newLedger:"New Ledger", intake:"Character Intake", intakeSub:"Half-Orc Rogue — Mastermind · 5th Edition",
+  step1:"Step 1 · Identity", charName:"Character name", charNamePh:"e.g. Krusk Ninefingers", background:"Background",
+  step2:"Step 2 · Base Ability Scores", step2Hint:"Enter your rolled scores exactly as thrown — Half-Orc bonuses (+2 STR, +1 CON) are applied automatically.",
+  step3:"Step 3 · Rogue Skill Proficiencies", step3Hint:"Choose 4. (Intimidation is already granted by the Menacing racial trait.) Background skills are added automatically.",
+  step4:"Step 4 · Expertise (Level 1)", step4Hint:"Choose 2 proficiencies to double your bonus for.",
+  step5:"Step 5 · Starting Gold", step5Hint:"Rogue starting gold is typically 4d4×10 gp, or your background's alternative.",
+  startingGold:"Starting gold (gp)", warnSetup:"Please enter a name and select exactly 4 skills and 2 expertise picks before continuing.",
+  openLedger:"Open Ledger", selCount:"selected",
+  backupTitle:"Backup", backupHint:"Your character is saved on this device only. Export a copy so you can restore it if you switch phones or clear your browser data.",
+  exportBtn:"Export Backup", importBtn:"Import Backup", importFailed:"Couldn't read that file — please choose a valid backup JSON."
+},
+es:{
+  appTitle:"Cuaderno del Personaje",
+  tabOverview:"Resumen", tabAbilities:"Habilidades", tabCombat:"Combate", tabFeatures:"Rasgos",
+  tabInventory:"Inventario", tabInfo:"Personaje", tabNotes:"Notas", tabLevelup:"Subir Nivel",
+  ledgerEntry:"Cuaderno · Entrada", unnamed:"Pícaro sin nombre", raceClass:"Pícaro Semiorco · Mente Maestra",
+  level:"Nivel", prof:"Comp.", ac:"CA", maxHp:"PG Máx.", sneak:"Furtivo", init:"Inic.",
+  vitalSigns:"Signos Vitales", passivePerc:"Percep. Pasiva", speed:"Velocidad", hitDice:"Dados de Golpe",
+  abilityScores:"Puntuaciones de Característica", racialTraits:"Rasgos Raciales", halfOrc:"Semiorco",
+  relentless:"Resistencia Implacable", relentlessHint:"Una vez por descanso prolongado: quédate con 1 PG en vez de 0.",
+  markAvailable:"Marcar Disponible", markUsed:"Marcar Usado",
+  baseScores:"Puntuaciones Base", baseScoresSub:"Resultados de tirada de dados",
+  baseScoresHint:"Las bonificaciones de Semiorco (+2 FUE, +1 CON) y las Mejoras de Puntuación de Característica se suman automáticamente abajo.",
+  totals:"Totales y Modificadores", base:"base", race:"raza", asi:"mejora",
+  savingThrows:"Tiradas de Salvación", profRogue:"Con competencia (Pícaro)", profSlippery:"Con competencia (Mente Escurridiza)", none:"—",
+  skills:"Habilidades", skillsSub:"Verde = competencia · Dorado = pericia",
+  hitPoints:"Puntos de Golpe", amountPh:"cantidad", damage:"Daño", heal:"Curar", setTemp:"Fijar Temp.",
+  hpHint:"El daño afecta primero a los PG temporales y luego a los actuales.", temp:"temp",
+  acInit:"Clase de Armadura e Iniciativa", armorClass:"Clase de Armadura", initBeyond:"Bono de iniciativa (aparte de DES)",
+  acHint:"CA sugerida sin armadura/armadura ligera:", dependingArmor:"según la armadura que lleves.",
+  sneakAttack:"Ataque Furtivo", sneakHint:"Una vez por turno, en un golpe con ventaja (o aliado a 1,5 m), con arma sutil o a distancia.",
+  attacks:"Ataques", noWeapons:"Aún no has añadido armas.", addWeapon:"+ Añadir Arma",
+  deathSaves:"Salvaciones contra la Muerte", successes:"Éxitos", failures:"Fallos", reset:"Reiniciar",
+  unlocked:"Desbloqueados", through:"Hasta el nivel", upcoming:"Próximos", preview:"Vista previa",
+  carryCap:"Capacidad de Carga", currency:"Moneda", totalValue:"Valor total:", gpEquiv:"po equivalentes",
+  items:"Objetos", item:"Objeto", qty:"Cant.", wt:"Peso", on:"Puesto", noItems:"Aún no hay objetos.", addItem:"+ Añadir Objeto", worn:"Puesto",
+  aspect:"Aspecto", uploadPortrait:"Subir Retrato", remove:"Quitar", noImage:"Sin imagen",
+  height:"Altura", weight:"Peso", alignment:"Alineamiento", eyes:"Ojos", hair:"Pelo", skin:"Piel",
+  personality:"Personalidad", personalityTraits:"Rasgos de personalidad", ideals:"Ideales", bonds:"Vínculos", flaws:"Defectos",
+  backstory:"Historia", pastPeople:"Gente del Pasado", noPastPeople:"Aún no has añadido a nadie.", addPerson:"+ Añadir Persona",
+  campaignLog:"Diario de Campaña", noLogEntries:"Aún no hay entradas — anota lo que pase después de cada sesión.", addEntry:"+ Añadir Entrada",
+  npcs:"PNJ y Contactos", noNpcs:"Aún no hay PNJ registrados.", addNpc:"+ Añadir PNJ",
+  advanceTo:"Subir al Nivel", noNewFeatures:"Sin rasgos nuevos en este nivel — solo aumentan los puntos de golpe y el Ataque Furtivo.",
+  beginAdvancement:"Comenzar Subida al Nivel", advancementSuffix:"",
+  advancementLog:"Registro de Progresión", revertTo:"Volver al Nivel", noAsiYet:"Aún no hay Mejoras de Puntuación de Característica, dotes, ni Pericias posteriores.",
+  expertiseLbl:"Pericia:", ledgerComplete:"Nivel 20 alcanzado — el cuaderno está completo.",
+  addAttackTitle:"Añadir Arma", addAttackSub:"El bono de ataque se calcula automáticamente.",
+  weaponName:"Nombre del arma", abilityUsed:"Característica usada", finesse:"DES (sutil/a distancia)", proficientQ:"¿Con competencia?",
+  yes:"Sí", no:"No", damageDice:"Dado de daño", damageType:"Tipo de daño", add:"Añadir", cancel:"Cancelar",
+  addItemTitle:"Añadir Objeto", itemName:"Nombre del objeto", quantity:"Cantidad", weightEach:"Peso (lb, cada uno)",
+  equippedQ:"¿Equipado?", notesOpt:"Notas (opcional)",
+  addPersonTitle:"Añadir Persona", addPersonSub:"Alguien del pasado de tu personaje.", relation:"Relación",
+  notesLbl:"Notas",
+  addLogTitle:"Añadir Entrada", addLogSub:"Qué ocurrió en la historia.", title:"Título", date:"Fecha",
+  addNpcTitle:"Añadir PNJ", roleRelation:"Rol / relación",
+  revertConfirmSub:"Esto deshace la tirada de puntos de golpe, las Pericias elegidas y la Mejora de Puntuación de Característica o dote obtenida al subir al nivel",
+  revert:"Revertir",
+  lvlUpHp:"Puntos de Golpe", lvlUpHpSub:"El dado de golpe del Pícaro es 1d8. Tíralo tú mismo o usa el promedio.",
+  takeAvg:"Usar el promedio (5 + mod. CON)", enterRoll:"Introducir un resultado de tirada (1–8)", rolledValue:"Resultado de la tirada", next:"Siguiente",
+  lvlUpExpertise:"Pericia", lvlUpExpertiseSub:"Elige 2 competencias para ganar pericia (duplican el bono de competencia).",
+  selected:"seleccionadas", notEnough:"Aún no hay suficientes competencias sin pericia — continúa y ajústalo más tarde.",
+  lvlUpAsi:"Mejora de Puntuación de Característica", lvlUpAsiSub:"Elige una opción.",
+  plusTwoOne:"+2 a una característica", plusOneTwo:"+1 a dos características", takeFeat:"Elegir una dote en su lugar",
+  abilityScore:"Característica", ability1:"Característica 1", ability2:"Característica 2", featName:"Nombre de la dote", featPh:"p. ej. Alerta, Suerte, Móvil",
+  confirmLevel:"Confirmar Nivel", reviewBefore:"Revisa antes de confirmar.", hpRoll:"Tirada de puntos de golpe", newExpertise:"Nueva pericia",
+  feat:"Dote", abilityIncrease:"Mejora de característica", finishAdvance:"Confirmar y Subir de Nivel",
+  newLedger:"Cuaderno Nuevo", intake:"Ficha de Personaje", intakeSub:"Pícaro Semiorco — Mente Maestra · 5ª Edición",
+  step1:"Paso 1 · Identidad", charName:"Nombre del personaje", charNamePh:"p. ej. Krusk Nuevededos", background:"Trasfondo",
+  step2:"Paso 2 · Puntuaciones de Característica Base", step2Hint:"Introduce tus tiradas tal como salieron — las bonificaciones de Semiorco (+2 FUE, +1 CON) se aplican automáticamente.",
+  step3:"Paso 3 · Competencias en Habilidades de Pícaro", step3Hint:"Elige 4. (Intimidación ya la otorga el rasgo racial Amenazador.) Las habilidades del trasfondo se añaden automáticamente.",
+  step4:"Paso 4 · Pericia (Nivel 1)", step4Hint:"Elige 2 competencias para duplicar tu bono con ellas.",
+  step5:"Paso 5 · Oro Inicial", step5Hint:"El oro inicial del Pícaro suele ser 4d4×10 po, o la alternativa de tu trasfondo.",
+  startingGold:"Oro inicial (po)", warnSetup:"Introduce un nombre y selecciona exactamente 4 habilidades y 2 pericias antes de continuar.",
+  openLedger:"Abrir Cuaderno", selCount:"seleccionadas",
+  backupTitle:"Copia de Seguridad", backupHint:"Tu personaje solo se guarda en este dispositivo. Exporta una copia para poder restaurarla si cambias de teléfono o borras los datos del navegador.",
+  exportBtn:"Exportar Copia", importBtn:"Importar Copia", importFailed:"No se pudo leer ese archivo — elige un archivo JSON de copia de seguridad válido."
+}
+};
+function t(k){ return (T[CHAR.lang]||T.en)[k] ?? k; }
+
+const SKILLS = [
+  {key:'acrobatics',en:'Acrobatics',es:'Acrobacias',ability:'DEX'},
+  {key:'animalHandling',en:'Animal Handling',es:'Trato con Animales',ability:'WIS'},
+  {key:'arcana',en:'Arcana',es:'Arcanos',ability:'INT'},
+  {key:'athletics',en:'Athletics',es:'Atletismo',ability:'STR'},
+  {key:'deception',en:'Deception',es:'Engaño',ability:'CHA'},
+  {key:'history',en:'History',es:'Historia',ability:'INT'},
+  {key:'insight',en:'Insight',es:'Perspicacia',ability:'WIS'},
+  {key:'intimidation',en:'Intimidation',es:'Intimidación',ability:'CHA'},
+  {key:'investigation',en:'Investigation',es:'Investigación',ability:'INT'},
+  {key:'medicine',en:'Medicine',es:'Medicina',ability:'WIS'},
+  {key:'nature',en:'Nature',es:'Naturaleza',ability:'INT'},
+  {key:'perception',en:'Perception',es:'Percepción',ability:'WIS'},
+  {key:'performance',en:'Performance',es:'Interpretación',ability:'CHA'},
+  {key:'persuasion',en:'Persuasion',es:'Persuasión',ability:'CHA'},
+  {key:'religion',en:'Religion',es:'Religión',ability:'INT'},
+  {key:'sleightOfHand',en:'Sleight of Hand',es:'Juego de Manos',ability:'DEX'},
+  {key:'stealth',en:'Stealth',es:'Sigilo',ability:'DEX'},
+  {key:'survival',en:'Survival',es:'Supervivencia',ability:'WIS'},
+  {key:'thievesTools',en:"Thieves' Tools",es:'Herramientas de Ladrón',ability:'DEX'}
+];
+function skillLabel(s){ return CHAR.lang==='es'? s.es : s.en; }
+
+const ROGUE_SKILL_CHOICES = ['acrobatics','athletics','deception','insight','intimidation','investigation','perception','performance','persuasion','sleightOfHand','stealth'];
+const ABILS = ['STR','DEX','CON','INT','WIS','CHA'];
+const ABIL_META = {
+  STR:{en:'STR',es:'FUE'}, DEX:{en:'DEX',es:'DES'}, CON:{en:'CON',es:'CON'},
+  INT:{en:'INT',es:'INT'}, WIS:{en:'WIS',es:'SAB'}, CHA:{en:'CHA',es:'CAR'}
+};
+function abilAbbr(key){ return ABIL_META[key][CHAR.lang]||ABIL_META[key].en; }
+
+const BACKGROUNDS = [
+  {name:'Criminal',es:'Criminal',skills:['deception','stealth'],gold:15,gear_en:"Crowbar, dark common clothes with hood, a belt pouch, and a set of thieves' tools (already carried as a class feature).",gear_es:'Una palanca, ropa común oscura con capucha, una bolsa de cinturón y unas herramientas de ladrón (ya las llevas por tu clase).'},
+  {name:'Charlatan',es:'Charlatán',skills:['deception','sleightOfHand'],gold:15,gear_en:'Fine clothes, a disguise kit, tools of the con (forged documents), and a belt pouch.',gear_es:'Ropa fina, un kit de disfraz, herramientas para estafas (documentos falsificados) y una bolsa de cinturón.'},
+  {name:'Urchin',es:'Huérfano',skills:['sleightOfHand','stealth'],gold:10,gear_en:'A small knife, a map of your home city, a pet mouse, a token of your parents, and common clothes.',gear_es:'Un cuchillo pequeño, un mapa de tu ciudad natal, un ratón como mascota, un recuerdo de tus padres y ropa común.'},
+  {name:"Spy (Criminal variant)",es:'Espía (variante de Criminal)',skills:['deception','stealth'],gold:15,gear_en:'Fine clothes for blending into high society, a set of forgery tools, and a belt pouch.',gear_es:'Ropa fina para mezclarte con la alta sociedad, herramientas de falsificación y una bolsa de cinturón.'},
+  {name:'Soldier',es:'Soldado',skills:['athletics','intimidation'],gold:10,gear_en:'An insignia of rank, a trophy from a fallen enemy, a set of bone dice or deck of cards, and common clothes.',gear_es:'Una insignia de rango, un trofeo de un enemigo caído, dados de hueso o una baraja de cartas, y ropa común.'},
+  {name:'Sage',es:'Sabio',skills:['arcana','history'],gold:10,gear_en:'A bottle of black ink, a quill, a small knife, a letter with an unanswered question, and common clothes.',gear_es:'Un frasco de tinta negra, una pluma, un cuchillo pequeño, una carta con una pregunta sin responder y ropa común.'},
+  {name:'Folk Hero',es:'Héroe del Pueblo',skills:['animalHandling','survival'],gold:10,gear_en:"A set of artisan's tools, a shovel, an iron pot, common clothes, and a token from your home village.",gear_es:'Herramientas de artesano, una pala, una olla de hierro, ropa común y un recuerdo de tu aldea natal.'},
+  {name:'Noble',es:'Noble',skills:['history','persuasion'],gold:25,gear_en:'Fine clothes, a signet ring, a scroll of pedigree, and a purse.',gear_es:'Ropa fina, un anillo de sello, un pergamino de linaje y una bolsa de monedas.'}
+];
+function bgName(b){ return CHAR.lang==='es'? b.es : b.name; }
+function bgGear(b){ return CHAR.lang==='es'? b.gear_es : b.gear_en; }
+
+const FEATURES_BY_LEVEL = {
+  1:[
+    {src_en:'Race · Half-Orc',src_es:'Raza · Semiorco',name_en:'Darkvision',name_es:'Visión en la Oscuridad',desc_en:"See in dim light within 60 ft as if bright, and in darkness as if dim (no color, just shades of gray).",desc_es:'Ves con luz tenue dentro de 18 metros como si fuera luz brillante, y en la oscuridad como si fuera tenue (sin colores, solo tonos de gris).'},
+    {src_en:'Race · Half-Orc',src_es:'Raza · Semiorco',name_en:'Menacing',name_es:'Amenazador',desc_en:'Proficiency in Intimidation.',desc_es:'Competencia en la habilidad de Intimidación.'},
+    {src_en:'Race · Half-Orc',src_es:'Raza · Semiorco',name_en:'Relentless Endurance',name_es:'Resistencia Implacable',desc_en:"Once per long rest, when reduced to 0 HP but not killed outright, drop to 1 HP instead.",desc_es:'Una vez por descanso prolongado, si te reducen a 0 puntos de golpe sin matarte de inmediato, puedes quedarte con 1 punto de golpe en su lugar.'},
+    {src_en:'Race · Half-Orc',src_es:'Raza · Semiorco',name_en:'Savage Attacks',name_es:'Ataques Salvajes',desc_en:'On a melee weapon critical hit, roll one additional weapon damage die.',desc_es:'En un golpe crítico con arma cuerpo a cuerpo, tira un dado de daño de arma adicional.'},
+    {src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Thieves\u2019 Cant',name_es:'Jerga de Ladrones',desc_en:'A secret jargon that lets you hide messages in ordinary conversation and recognize signs left by other rogues.',desc_es:'Una jerga secreta que te permite ocultar mensajes en una conversación normal y reconocer las señales que dejan otros pícaros.'},
+    {src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Sneak Attack',name_es:'Ataque Furtivo',desc_en:'Once per turn, deal extra damage (dice scale with level) to a target you hit with advantage, or when an ally is within 5 ft of the target and you don\u2019t have disadvantage \u2014 requires a finesse or ranged weapon.',desc_es:'Una vez por turno, inflige daño extra (los dados aumentan con el nivel) a un objetivo al que golpees con ventaja, o cuando un aliado esté a 1,5 m del objetivo y no tengas desventaja; requiere un arma sutil o a distancia.'},
+    {src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Expertise',name_es:'Pericia',desc_en:'Choose 2 skill/tool proficiencies to double your proficiency bonus for.',desc_es:'Elige 2 competencias (habilidades o herramientas) para duplicar tu bonificador de competencia con ellas.',expertise:2}
+  ],
+  2:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Cunning Action',name_es:'Acción Astuta',desc_en:'Use a bonus action each turn to Dash, Disengage, or Hide.',desc_es:'Usa una acción adicional cada turno para Correr, Retirarte o Esconderte.'}],
+  3:[
+    {src_en:'Subclass · Mastermind',src_es:'Trasfondo · Mente Maestra',name_en:'Master of Intrigue',name_es:'Maestro de la Intriga',desc_en:'Learn 2 languages of your choice, and after listening to someone speak for 1 minute you can copy their dialect and speech patterns (Insight/Deception contest to detect).',desc_es:'Aprende 2 idiomas de tu elección, y tras escuchar hablar a alguien durante 1 minuto puedes imitar su dialecto y forma de hablar (prueba enfrentada de Perspicacia/Engaño para detectarlo).'},
+    {src_en:'Subclass · Mastermind',src_es:'Trasfondo · Mente Maestra',name_en:'Master of Tactics',name_es:'Maestro de las Tácticas',desc_en:'Use the Help action as a bonus action, and can target any creature you can see within 30 ft rather than only an adjacent one.',desc_es:'Usa la acción de Ayudar como acción adicional, y puedes elegir como objetivo a cualquier criatura que veas dentro de 9 metros, no solo a una adyacente.'}
+  ],
+  4:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Ability Score Improvement',name_es:'Mejora de Puntuación de Característica',desc_en:'+2 to one ability score, +1 to two ability scores, or take a feat.',desc_es:'+2 a una característica, +1 a dos características, o elige una dote.',asi:true}],
+  5:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Uncanny Dodge',name_es:'Esquiva Asombrosa',desc_en:'When an attacker you can see hits you, use your reaction to halve the attack\u2019s damage.',desc_es:'Cuando un atacante que puedes ver te golpea, usa tu reacción para reducir a la mitad el daño del ataque.'}],
+  6:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Expertise',name_es:'Pericia',desc_en:'Choose 2 more skill/tool proficiencies to double your proficiency bonus for.',desc_es:'Elige 2 competencias más para duplicar tu bonificador de competencia con ellas.',expertise:2}],
+  7:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Evasion',name_es:'Evasión',desc_en:'On a Dex save against an effect that deals half damage on a success, take no damage on a success and half on a failure.',desc_es:'En una salvación de Destreza contra un efecto que causa la mitad de daño con éxito, no sufres daño si tienes éxito, y solo la mitad si fallas.'}],
+  8:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Ability Score Improvement',name_es:'Mejora de Puntuación de Característica',desc_en:'+2 to one ability score, +1 to two ability scores, or take a feat.',desc_es:'+2 a una característica, +1 a dos características, o elige una dote.',asi:true}],
+  9:[{src_en:'Subclass · Mastermind',src_es:'Trasfondo · Mente Maestra',name_en:'Insightful Manipulator',name_es:'Manipulador Perspicaz',desc_en:'Spend 1 minute observing or interacting with a creature outside combat to learn how its Charisma, Intelligence, and Wisdom compare to yours \u2014 which is highest/lowest and whether each is higher or lower than your own.',desc_es:'Dedica 1 minuto a observar o interactuar con una criatura fuera de combate para averiguar cómo se comparan su Carisma, Inteligencia y Sabiduría con las tuyas: cuál es la más alta y la más baja, y si cada una es mayor o menor que la tuya.'}],
+  10:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Ability Score Improvement',name_es:'Mejora de Puntuación de Característica',desc_en:'+2 to one ability score, +1 to two ability scores, or take a feat.',desc_es:'+2 a una característica, +1 a dos características, o elige una dote.',asi:true}],
+  11:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Reliable Talent',name_es:'Talento Fiable',desc_en:'Treat any d20 roll of 9 or lower as a 10 on ability checks that use a skill or tool you\u2019re proficient in.',desc_es:'Trata cualquier resultado de 9 o menos en 1d20 como un 10 en pruebas de característica que usen una habilidad o herramienta en la que tengas competencia.'}],
+  12:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Ability Score Improvement',name_es:'Mejora de Puntuación de Característica',desc_en:'+2 to one ability score, +1 to two ability scores, or take a feat.',desc_es:'+2 a una característica, +1 a dos características, o elige una dote.',asi:true}],
+  13:[{src_en:'Subclass · Mastermind',src_es:'Trasfondo · Mente Maestra',name_en:'Misdirection',name_es:'Redirigir',desc_en:'When a creature you can see hits you with an attack, use your reaction to redirect it to another creature within 5 ft that is granting you cover from the attack.',desc_es:'Cuando una criatura que puedes ver te golpee con un ataque, usa tu reacción para redirigirlo a otra criatura a 1,5 m que te esté proporcionando cobertura frente a ese ataque.'}],
+  14:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Blindsense',name_es:'Sentido Ciego',desc_en:'If you can hear, you automatically know the location of any hidden or invisible creature within 10 ft of you.',desc_es:'Si puedes oír, sabes automáticamente dónde se encuentra cualquier criatura oculta o invisible a 3 metros o menos de ti.'}],
+  15:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Slippery Mind',name_es:'Mente Escurridiza',desc_en:'Gain proficiency in Wisdom saving throws.',desc_es:'Ganas competencia en las tiradas de salvación de Sabiduría.'}],
+  16:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Ability Score Improvement',name_es:'Mejora de Puntuación de Característica',desc_en:'+2 to one ability score, +1 to two ability scores, or take a feat.',desc_es:'+2 a una característica, +1 a dos características, o elige una dote.',asi:true}],
+  17:[{src_en:'Subclass · Mastermind',src_es:'Trasfondo · Mente Maestra',name_en:'Soul of Deceit',name_es:'Alma del Engaño',desc_en:'Your mind can\u2019t be read by magic unless you allow it. You can present false thoughts and lie convincingly, even against magic that would otherwise reveal the truth.',desc_es:'Tu mente no puede ser leída por magia a menos que tú lo permitas. Puedes presentar pensamientos falsos y mentir de forma convincente, incluso ante magia que revelaría la verdad.'}],
+  18:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Elusive',name_es:'Elusivo',desc_en:'No attack roll has advantage against you while you aren\u2019t incapacitated.',desc_es:'Ninguna tirada de ataque tiene ventaja contra ti mientras no estés incapacitado.'}],
+  19:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Ability Score Improvement',name_es:'Mejora de Puntuación de Característica',desc_en:'+2 to one ability score, +1 to two ability scores, or take a feat.',desc_es:'+2 a una característica, +1 a dos características, o elige una dote.',asi:true}],
+  20:[{src_en:'Class · Rogue',src_es:'Clase · Pícaro',name_en:'Stroke of Luck',name_es:'Golpe de Suerte',desc_en:'If your attack misses a target within range, or you fail an ability check, treat the d20 roll as a 20 instead. Once per short or long rest.',desc_es:'Si tu ataque falla contra un objetivo dentro de tu alcance, o fallas una prueba de característica, trata el resultado del d20 como un 20. Una vez por descanso corto o prolongado.'}]
+};
+function fName(f){ return CHAR.lang==='es'? f.name_es : f.name_en; }
+function fSrc(f){ return CHAR.lang==='es'? f.src_es : f.src_en; }
+function fDesc(f){ return CHAR.lang==='es'? f.desc_es : f.desc_en; }
+
+function profBonus(level){return 2 + Math.floor((level-1)/4);}
+function sneakAttackDice(level){return Math.ceil(level/2);}
+function mod(score){return Math.floor((score-10)/2);}
+function modStr(m){return (m>=0?'+':'') + m;}
+function carryCap(str){return str*15;}
+
+let CHAR = null;
+let activeTab = 'overview';
+let modalState = null;
+
+function defaultChar(){
+  return {
+    name:'', background:'Criminal', lang:'en',
+    baseScores:{STR:10,DEX:10,CON:10,INT:10,WIS:10,CHA:10},
+    level:1,
+    proficientSkills:['intimidation'],
+    baseExpertise:[],
+    expertiseByLevel:{},
+    hpRolls:[8],
+    asiHistory:{},
+    inventory:[],
+    currency:{cp:0,sp:0,ep:0,gp:0,pp:0},
+    currentHP:null, tempHP:0,
+    ac:11, initiativeBonus:0,
+    hitDiceUsed:0,
+    relentlessUsed:false,
+    deathSaves:{success:0,fail:0},
+    attacks:[],
+    portraitDataUrl:null,
+    info:{height:'',weight:'',eyes:'',hair:'',skin:'',alignment:'',personality:'',ideals:'',bonds:'',flaws:'',backstory:'',pastCharacters:[]},
+    notesLog:[],
+    npcs:[],
+    setupComplete:false
+  };
+}
+
+function racialBonus(key){ if(key==='STR') return 2; if(key==='CON') return 1; return 0; }
+function asiBonus(key){
+  let total=0;
+  Object.values(CHAR.asiHistory).forEach(entry=>{ if(entry.type==='asi' && entry.allocation && entry.allocation[key]) total+=entry.allocation[key]; });
+  return total;
+}
+function abilityScore(key){ return CHAR.baseScores[key] + racialBonus(key) + asiBonus(key); }
+function abilityMod(key){ return mod(abilityScore(key)); }
+function getExpertiseSkills(){ return [...(CHAR.baseExpertise||[]), ...Object.values(CHAR.expertiseByLevel||{}).flat()]; }
+function isProficient(skillKey){ return CHAR.proficientSkills.includes(skillKey); }
+function isExpert(skillKey){ return getExpertiseSkills().includes(skillKey); }
+function skillBonus(skillKey){
+  const s = SKILLS.find(s=>s.key===skillKey);
+  let b = abilityMod(s.ability);
+  const pb = profBonus(CHAR.level);
+  if(isExpert(skillKey)) b += pb*2; else if(isProficient(skillKey)) b += pb;
+  return b;
+}
+function savingThrowBonus(key){
+  let b = abilityMod(key);
+  if(key==='DEX' || key==='INT') b += profBonus(CHAR.level);
+  if(key==='WIS' && CHAR.level>=15) b += profBonus(CHAR.level);
+  return b;
+}
+function maxHP(){
+  const conMod = abilityMod('CON');
+  const diceSum = CHAR.hpRolls.reduce((a,b)=>a+b,0);
+  return diceSum + conMod*CHAR.level;
+}
+function totalWeight(){ return CHAR.inventory.reduce((sum,it)=>sum + (it.weight||0)*(it.qty||1),0); }
+function totalGoldValue(){
+  const c = CHAR.currency;
+  return (c.cp||0)/100 + (c.sp||0)/10 + (c.ep||0)/2 + (c.gp||0) + (c.pp||0)*10;
+}
+
+function hasClaudeStorage(){ return typeof window.storage!=='undefined' && window.storage && typeof window.storage.get==='function'; }
+
+async function loadChar(){
+  try{
+    let raw = null;
+    if(hasClaudeStorage()){
+      const res = await window.storage.get('character', false);
+      raw = res && res.value;
+    } else if(typeof localStorage!=='undefined'){
+      raw = localStorage.getItem('character');
+    }
+    if(raw){ CHAR = JSON.parse(raw); }
+  }catch(e){ CHAR = null; }
+  if(!CHAR){ CHAR = defaultChar(); }
+  if(!CHAR.lang) CHAR.lang='en';
+  if(!CHAR.info) CHAR.info = defaultChar().info;
+  if(!CHAR.notesLog) CHAR.notesLog = [];
+  if(!CHAR.npcs) CHAR.npcs = [];
+  if(!CHAR.baseExpertise) CHAR.baseExpertise = CHAR.expertiseSkills || [];
+  if(!CHAR.expertiseByLevel) CHAR.expertiseByLevel = {};
+}
+async function saveChar(){
+  try{
+    if(hasClaudeStorage()){ await window.storage.set('character', JSON.stringify(CHAR), false); }
+    else if(typeof localStorage!=='undefined'){ localStorage.setItem('character', JSON.stringify(CHAR)); }
+  }catch(e){ console.error('save failed', e); }
+}
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(CHAR,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = (CHAR.name||'character').replace(/[^a-z0-9]+/gi,'_')+'_backup.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+function importBackup(file){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = async ()=>{
+      try{
+        const parsed = JSON.parse(reader.result);
+        CHAR = parsed;
+        if(!CHAR.lang) CHAR.lang='en';
+        if(!CHAR.info) CHAR.info = defaultChar().info;
+        if(!CHAR.notesLog) CHAR.notesLog = [];
+        if(!CHAR.npcs) CHAR.npcs = [];
+        if(!CHAR.baseExpertise) CHAR.baseExpertise = CHAR.expertiseSkills || [];
+        if(!CHAR.expertiseByLevel) CHAR.expertiseByLevel = {};
+        await saveChar();
+        resolve();
+      }catch(e){ reject(e); }
+    };
+    reader.onerror = reject;
+    reader.readAsText(file);
+  });
+}
+
+function el(html){ const tpl = document.createElement('template'); tpl.innerHTML = html.trim(); return tpl.content.firstChild; }
+
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  app.appendChild(renderLangBar());
+  if(!CHAR.setupComplete){ app.appendChild(renderSetup()); return; }
+  app.appendChild(renderMasthead());
+  app.appendChild(renderTabs());
+  const content = document.createElement('div');
+  content.id = 'tab-content';
+  app.appendChild(content);
+  renderTabContent();
+  if(modalState){ app.appendChild(renderModal()); }
+}
+
+function renderLangBar(){
+  const bar = el(`<div class="lang-bar"><div class="lang-bar-inner">
+    <span class="lang-app-title">${t('appTitle')}</span>
+    <div class="lang-toggle">
+      <button class="lang-btn ${CHAR.lang==='en'?'active':''}" data-l="en">EN</button>
+      <button class="lang-btn ${CHAR.lang==='es'?'active':''}" data-l="es">ES</button>
+    </div>
+  </div></div>`);
+  bar.querySelectorAll('.lang-btn').forEach(b=>{
+    b.addEventListener('click', async ()=>{ CHAR.lang=b.dataset.l; await saveChar(); render(); });
+  });
+  return bar;
+}
+
+function renderMasthead(){
+  const pb = profBonus(CHAR.level);
+  const hp = maxHP();
+  const portrait = CHAR.portraitDataUrl
+    ? `<img class="portrait-thumb" src="${CHAR.portraitDataUrl}">`
+    : `<div class="portrait-thumb-empty">?</div>`;
+  const bgObj = BACKGROUNDS.find(b=>b.name===CHAR.background);
+  return el(`<div class="masthead">
+    <div class="masthead-top">
+      ${portrait}
+      <div style="flex:1;">
+        <div class="file-label">${t('ledgerEntry')} ${String(CHAR.level).padStart(2,'0')}</div>
+        <h1 class="char-name">${CHAR.name || t('unnamed')}</h1>
+        <div class="char-sub">${t('raceClass')}${bgObj? ' \u00b7 '+bgName(bgObj):''}</div>
+      </div>
+      <div class="level-badge"><span class="num">${CHAR.level}</span><span class="lbl">${t('level')}</span></div>
+    </div>
+    <div class="top-stats">
+      <div class="top-stat"><div class="v">+${pb}</div><div class="l">${t('prof')}</div></div>
+      <div class="top-stat"><div class="v">${CHAR.ac}</div><div class="l">${t('ac')}</div></div>
+      <div class="top-stat"><div class="v">${hp}</div><div class="l">${t('maxHp')}</div></div>
+      <div class="top-stat"><div class="v">${sneakAttackDice(CHAR.level)}d6</div><div class="l">${t('sneak')}</div></div>
+      <div class="top-stat"><div class="v">${modStr(abilityMod('DEX')+CHAR.initiativeBonus)}</div><div class="l">${t('init')}</div></div>
+    </div>
+  </div>`);
+}
+
+function renderTabs(){
+  const tabs = [
+    ['overview',t('tabOverview')],['abilities',t('tabAbilities')],['combat',t('tabCombat')],['features',t('tabFeatures')],
+    ['inventory',t('tabInventory')],['info',t('tabInfo')],['notes',t('tabNotes')],['levelup',t('tabLevelup')]
+  ];
+  const wrap = el('<div class="tabs"></div>');
+  tabs.forEach(([key,label])=>{
+    const btn = el(`<button class="tab-btn ${activeTab===key?'active':''}">${label}</button>`);
+    btn.addEventListener('click', ()=>{ activeTab=key; render(); });
+    wrap.appendChild(btn);
+  });
+  return wrap;
+}
+
+function renderTabContent(){
+  const content = document.getElementById('tab-content');
+  if(activeTab==='overview') content.appendChild(renderOverview());
+  else if(activeTab==='abilities') content.appendChild(renderAbilities());
+  else if(activeTab==='combat') content.appendChild(renderCombat());
+  else if(activeTab==='features') content.appendChild(renderFeatures());
+  else if(activeTab==='inventory') content.appendChild(renderInventory());
+  else if(activeTab==='info') content.appendChild(renderInfo());
+  else if(activeTab==='notes') content.appendChild(renderNotes());
+  else if(activeTab==='levelup') content.appendChild(renderLevelUp());
+}
+
+function renderOverview(){
+  const wrap = document.createElement('div');
+  const hp = maxHP();
+  const cur = CHAR.currentHP===null? hp : CHAR.currentHP;
+  const pct = Math.max(0,Math.min(100, (cur/hp)*100));
+
+  const p1 = el(`<div class="panel">
+    <h3>${t('vitalSigns')}</h3>
+    <div class="hp-bar-wrap"><div class="hp-bar-fill ${pct<30?'low':''}" style="width:${pct}%"></div><div class="hp-label">${cur} / ${hp} ${t('maxHp')} ${CHAR.tempHP?(' (+'+CHAR.tempHP+' '+t('temp')+')'):''}</div></div>
+    <div class="grid grid-3" style="margin-top:10px;">
+      <div class="ability-card"><div class="nm">${t('passivePerc')}</div><div class="score">${10+skillBonus('perception')}</div></div>
+      <div class="ability-card"><div class="nm">${t('speed')}</div><div class="score">30 ft</div></div>
+      <div class="ability-card"><div class="nm">${t('hitDice')}</div><div class="score">${CHAR.level-CHAR.hitDiceUsed}/${CHAR.level}d8</div></div>
+    </div>
+  </div>`);
+  wrap.appendChild(p1);
+
+  const p2 = el(`<div class="panel"><h3>${t('abilityScores')}</h3><div class="grid grid-6" id="ov-abilities"></div></div>`);
+  const grid = p2.querySelector('#ov-abilities');
+  ABILS.forEach(a=>{
+    grid.appendChild(el(`<div class="ability-card"><div class="nm">${abilAbbr(a)}</div><div class="score">${abilityScore(a)}</div><div class="mod">${modStr(abilityMod(a))}</div></div>`));
+  });
+  wrap.appendChild(p2);
+
+  const p3 = el(`<div class="panel"><h3>${t('racialTraits')} <span class="sec">${t('halfOrc')}</span></h3></div>`);
+  FEATURES_BY_LEVEL[1].filter(f=>f.src_en.includes('Race')).forEach(f=>{
+    p3.appendChild(el(`<div class="feature-item"><div class="fh"><span class="fname">${fName(f)}</span></div><div class="fdesc">${fDesc(f)}</div></div>`));
+  });
+  wrap.appendChild(p3);
+
+  const relentless = el(`<div class="panel">
+    <h3>${t('relentless')}</h3>
+    <div class="flex-between">
+      <div class="small">${t('relentlessHint')}</div>
+      <button class="btn btn-sm ${CHAR.relentlessUsed?'':'btn-primary'}" id="relentless-toggle">${CHAR.relentlessUsed?t('markAvailable'):t('markUsed')}</button>
+    </div>
+  </div>`);
+  relentless.querySelector('#relentless-toggle').addEventListener('click', async ()=>{ CHAR.relentlessUsed = !CHAR.relentlessUsed; await saveChar(); render(); });
+  wrap.appendChild(relentless);
+
+  return wrap;
+}
+
+function renderAbilities(){
+  const wrap = document.createElement('div');
+
+  const p1 = el(`<div class="panel"><h3>${t('baseScores')} <span class="sec">${t('baseScoresSub')}</span></h3><div class="grid grid-3" id="base-scores"></div><div class="hint" style="margin-top:8px;">${t('baseScoresHint')}</div></div>`);
+  const bgrid = p1.querySelector('#base-scores');
+  ABILS.forEach(a=>{
+    const field = el(`<div class="field"><label>${abilAbbr(a)}</label><input type="number" min="1" max="20" value="${CHAR.baseScores[a]}" data-abil="${a}"></div>`);
+    field.querySelector('input').addEventListener('change', async (e)=>{ CHAR.baseScores[a] = parseInt(e.target.value)||10; await saveChar(); render(); });
+    bgrid.appendChild(field);
+  });
+  wrap.appendChild(p1);
+
+  const p2 = el(`<div class="panel"><h3>${t('totals')}</h3><div class="grid grid-6" id="total-abilities"></div></div>`);
+  const tgrid = p2.querySelector('#total-abilities');
+  ABILS.forEach(a=>{
+    const rb = racialBonus(a), ab = asiBonus(a);
+    const breakdown = [`${t('base')} ${CHAR.baseScores[a]}`, rb?`+${rb} ${t('race')}`:null, ab?`+${ab} ${t('asi')}`:null].filter(Boolean).join(' ');
+    tgrid.appendChild(el(`<div class="ability-card"><div class="nm">${abilAbbr(a)}</div><div class="score">${abilityScore(a)}</div><div class="mod">${modStr(abilityMod(a))}</div><div class="brk">${breakdown}</div></div>`));
+  });
+  wrap.appendChild(p2);
+
+  const p3 = el(`<div class="panel"><h3>${t('savingThrows')}</h3><div id="saves"></div></div>`);
+  const savesWrap = p3.querySelector('#saves');
+  ABILS.forEach(a=>{
+    savesWrap.appendChild(el(`<div class="skill-row"><span class="ab">${abilAbbr(a)}</span><span class="nm">${a==='DEX'||a==='INT'?t('profRogue'):(a==='WIS'&&CHAR.level>=15?t('profSlippery'):t('none'))}</span><span class="bonus">${modStr(savingThrowBonus(a))}</span></div>`));
+  });
+  wrap.appendChild(p3);
+
+  const p4 = el(`<div class="panel"><h3>${t('skills')} <span class="sec">${t('skillsSub')}</span></h3><div id="skills-list"></div></div>`);
+  const slist = p4.querySelector('#skills-list');
+  SKILLS.forEach(s=>{
+    const prof = isProficient(s.key), exp = isExpert(s.key);
+    slist.appendChild(el(`<div class="skill-row">
+      <span class="ab">${abilAbbr(s.ability)}</span>
+      <span class="pips"><span class="pip ${prof?'on':''} ${exp?'exp':''}"></span></span>
+      <span class="nm">${skillLabel(s)}</span>
+      <span class="bonus">${modStr(skillBonus(s.key))}</span>
+    </div>`));
+  });
+  wrap.appendChild(p4);
+
+  return wrap;
+}
+
+function renderCombat(){
+  const wrap = document.createElement('div');
+  const hp = maxHP();
+  const cur = CHAR.currentHP===null? hp : CHAR.currentHP;
+
+  const p1 = el(`<div class="panel">
+    <h3>${t('hitPoints')}</h3>
+    <div class="hp-bar-wrap"><div class="hp-bar-fill ${(cur/hp)*100<30?'low':''}" style="width:${Math.max(0,Math.min(100,(cur/hp)*100))}%"></div><div class="hp-label">${cur} / ${hp}${CHAR.tempHP?(' (+'+CHAR.tempHP+' '+t('temp')+')'):''}</div></div>
+    <div class="hp-controls">
+      <input type="number" id="hp-delta" placeholder="${t('amountPh')}" value="5">
+      <button class="btn btn-sm" id="hp-damage">${t('damage')}</button>
+      <button class="btn btn-sm" id="hp-heal">${t('heal')}</button>
+      <button class="btn btn-sm" id="hp-temp">${t('setTemp')}</button>
+    </div>
+    <div class="hint">${t('hpHint')}</div>
+  </div>`);
+  p1.querySelector('#hp-damage').addEventListener('click', async ()=>{
+    let dmg = parseInt(document.getElementById('hp-delta').value)||0;
+    let cur2 = CHAR.currentHP===null? maxHP() : CHAR.currentHP;
+    if(CHAR.tempHP>0){ const absorbed = Math.min(CHAR.tempHP,dmg); CHAR.tempHP -= absorbed; dmg -= absorbed; }
+    cur2 = Math.max(0, cur2-dmg);
+    CHAR.currentHP = cur2;
+    await saveChar(); render();
+  });
+  p1.querySelector('#hp-heal').addEventListener('click', async ()=>{
+    const amt = parseInt(document.getElementById('hp-delta').value)||0;
+    let cur2 = CHAR.currentHP===null? maxHP() : CHAR.currentHP;
+    CHAR.currentHP = Math.min(maxHP(), cur2+amt);
+    await saveChar(); render();
+  });
+  p1.querySelector('#hp-temp').addEventListener('click', async ()=>{
+    CHAR.tempHP = parseInt(document.getElementById('hp-delta').value)||0;
+    await saveChar(); render();
+  });
+  wrap.appendChild(p1);
+
+  const p2 = el(`<div class="panel"><h3>${t('acInit')}</h3>
+    <div class="grid grid-2">
+      <div class="field"><label>${t('armorClass')}</label><input type="number" id="ac-input" value="${CHAR.ac}"></div>
+      <div class="field"><label>${t('initBeyond')}</label><input type="number" id="init-input" value="${CHAR.initiativeBonus}"></div>
+    </div>
+    <div class="hint">${t('acHint')} ${10+abilityMod('DEX')}\u2013${11+abilityMod('DEX')} ${t('dependingArmor')}</div>
+  </div>`);
+  p2.querySelector('#ac-input').addEventListener('change', async e=>{ CHAR.ac=parseInt(e.target.value)||10; await saveChar(); render(); });
+  p2.querySelector('#init-input').addEventListener('change', async e=>{ CHAR.initiativeBonus=parseInt(e.target.value)||0; await saveChar(); render(); });
+  wrap.appendChild(p2);
+
+  const p3 = el(`<div class="panel"><h3>${t('sneakAttack')}</h3>
+    <div class="flex-between">
+      <div class="small">${t('sneakHint')}</div>
+      <span class="stamp stamp-gold">${sneakAttackDice(CHAR.level)}d6</span>
+    </div>
+  </div>`);
+  wrap.appendChild(p3);
+
+  const p4 = el(`<div class="panel"><h3>${t('attacks')}</h3><div id="attacks-list"></div>
+    <button class="btn btn-sm" id="add-attack" style="margin-top:8px;">${t('addWeapon')}</button></div>`);
+  const alist = p4.querySelector('#attacks-list');
+  if(CHAR.attacks.length===0){ alist.appendChild(el(`<div class="empty-note">${t('noWeapons')}</div>`)); }
+  CHAR.attacks.forEach((atk,idx)=>{
+    const abilModVal = atk.ability==='STR'? abilityMod('STR') : abilityMod('DEX');
+    const toHit = abilModVal + (atk.proficient? profBonus(CHAR.level):0);
+    const row = el(`<div class="skill-row">
+      <span class="nm">${atk.name} <span class="small">(${atk.damage} ${atk.damageType})</span></span>
+      <span class="bonus">${modStr(toHit)}</span>
+      <button class="icon-btn" title="${t('remove')}">\u2715</button>
+    </div>`);
+    row.querySelector('.icon-btn').addEventListener('click', async ()=>{ CHAR.attacks.splice(idx,1); await saveChar(); render(); });
+    alist.appendChild(row);
+  });
+  p4.querySelector('#add-attack').addEventListener('click', ()=>{ modalState = {type:'addAttack'}; render(); });
+  wrap.appendChild(p4);
+
+  const p5 = el(`<div class="panel"><h3>${t('deathSaves')}</h3>
+    <div class="grid grid-2">
+      <div><div class="small">${t('successes')}</div><div class="pips" style="width:60px;gap:6px;">${[0,1,2].map(i=>`<span class="pip ${CHAR.deathSaves.success>i?'on':''}" data-ds="success" data-i="${i}" style="cursor:pointer;width:14px;height:14px;"></span>`).join('')}</div></div>
+      <div><div class="small">${t('failures')}</div><div class="pips" style="width:60px;gap:6px;">${[0,1,2].map(i=>`<span class="pip exp ${CHAR.deathSaves.fail>i?'on':''}" data-ds="fail" data-i="${i}" style="cursor:pointer;width:14px;height:14px;"></span>`).join('')}</div></div>
+    </div>
+    <button class="btn btn-sm btn-ghost" id="reset-ds" style="margin-top:10px;">${t('reset')}</button>
+  </div>`);
+  p5.querySelectorAll('[data-ds]').forEach(pip=>{
+    pip.addEventListener('click', async ()=>{
+      const type = pip.dataset.ds, i = parseInt(pip.dataset.i);
+      CHAR.deathSaves[type] = CHAR.deathSaves[type]===i+1? i : i+1;
+      await saveChar(); render();
+    });
+  });
+  p5.querySelector('#reset-ds').addEventListener('click', async ()=>{ CHAR.deathSaves = {success:0,fail:0}; await saveChar(); render(); });
+  wrap.appendChild(p5);
+
+  return wrap;
+}
+
+function renderFeatures(){
+  const wrap = document.createElement('div');
+  const p = el(`<div class="panel"><h3>${t('unlocked')} <span class="sec">${t('through')} ${CHAR.level}</span></h3><div id="feat-list"></div></div>`);
+  const list = p.querySelector('#feat-list');
+  for(let lvl=1; lvl<=CHAR.level; lvl++){
+    (FEATURES_BY_LEVEL[lvl]||[]).forEach(f=>{
+      list.appendChild(el(`<div class="feature-item"><div class="fh"><span class="fname">${fName(f)}</span><span class="flvl">Lv ${lvl}</span></div><div class="fsrc">${fSrc(f)}</div><div class="fdesc">${fDesc(f)}</div></div>`));
+    });
+  }
+  wrap.appendChild(p);
+
+  if(CHAR.level<20){
+    const upcoming = el(`<div class="panel"><h3>${t('upcoming')} <span class="sec">${t('preview')}</span></h3><div id="upcoming-list"></div></div>`);
+    const ul = upcoming.querySelector('#upcoming-list');
+    let shown=0;
+    for(let lvl=CHAR.level+1; lvl<=20 && shown<4; lvl++){
+      if(FEATURES_BY_LEVEL[lvl]){
+        FEATURES_BY_LEVEL[lvl].forEach(f=>{
+          ul.appendChild(el(`<div class="feature-item" style="opacity:.55;"><div class="fh"><span class="fname">${fName(f)}</span><span class="flvl">Lv ${lvl}</span></div><div class="fsrc">${fSrc(f)}</div></div>`));
+        });
+        shown++;
+      }
+    }
+    wrap.appendChild(upcoming);
+  }
+  return wrap;
+}
+
+function renderInventory(){
+  const wrap = document.createElement('div');
+  const cap = carryCap(abilityScore('STR'));
+  const w = totalWeight();
+
+  const p1 = el(`<div class="panel"><h3>${t('carryCap')}</h3>
+    <div class="hp-bar-wrap"><div class="hp-bar-fill ${w/cap>0.8?'low':''}" style="width:${Math.min(100,(w/cap)*100)}%"></div><div class="hp-label">${w} / ${cap} lb</div></div>
+  </div>`);
+  wrap.appendChild(p1);
+
+  const p2 = el(`<div class="panel"><h3>${t('currency')}</h3>
+    <div class="currency-row">
+      ${['cp','sp','ep','gp','pp'].map(c=>`<div class="field"><label>${c.toUpperCase()}</label><input type="number" min="0" value="${CHAR.currency[c]||0}" data-cur="${c}"></div>`).join('')}
+    </div>
+    <div class="small">${t('totalValue')} ${totalGoldValue().toFixed(2)} ${t('gpEquiv')}</div>
+  </div>`);
+  p2.querySelectorAll('[data-cur]').forEach(inp=>{
+    inp.addEventListener('change', async e=>{ CHAR.currency[e.target.dataset.cur] = parseInt(e.target.value)||0; await saveChar(); render(); });
+  });
+  wrap.appendChild(p2);
+
+  const p3 = el(`<div class="panel"><h3>${t('items')}</h3>
+    <table class="item-table"><thead><tr><th>${t('item')}</th><th>${t('qty')}</th><th>${t('wt')}</th><th>${t('on')}</th><th></th></tr></thead><tbody id="inv-body"></tbody></table>
+    <button class="btn btn-sm" id="add-item" style="margin-top:10px;">${t('addItem')}</button>
+  </div>`);
+  const tbody = p3.querySelector('#inv-body');
+  if(CHAR.inventory.length===0){ tbody.appendChild(el(`<tr><td colspan="5" class="empty-note">${t('noItems')}</td></tr>`)); }
+  CHAR.inventory.forEach((item,idx)=>{
+    const row = el(`<tr>
+      <td>${item.name}${item.notes?`<div class="small">${item.notes}</div>`:''}</td>
+      <td class="mono">${item.qty}</td>
+      <td class="mono">${item.weight||0}</td>
+      <td>${item.equipped?`<span class="stamp stamp-green">${t('worn')}</span>`:''}</td>
+      <td><button class="icon-btn" title="${t('remove')}">\u2715</button></td>
+    </tr>`);
+    row.querySelector('.icon-btn').addEventListener('click', async ()=>{ CHAR.inventory.splice(idx,1); await saveChar(); render(); });
+    tbody.appendChild(row);
+  });
+  p3.querySelector('#add-item').addEventListener('click', ()=>{ modalState = {type:'addItem'}; render(); });
+  wrap.appendChild(p3);
+
+  return wrap;
+}
+
+function resizeImage(dataUrl, maxDim){
+  return new Promise((resolve)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      let w = img.width, h = img.height;
+      if(w>h && w>maxDim){ h = Math.round(h*maxDim/w); w = maxDim; }
+      else if(h>maxDim){ w = Math.round(w*maxDim/h); h = maxDim; }
+      const canvas = document.createElement('canvas');
+      canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      resolve(canvas.toDataURL('image/jpeg',0.82));
+    };
+    img.onerror = ()=>resolve(null);
+    img.src = dataUrl;
+  });
+}
+
+function renderInfo(){
+  const wrap = document.createElement('div');
+  const info = CHAR.info;
+
+  const p1 = el(`<div class="panel"><h3>${t('aspect')}</h3>
+    <div class="portrait-upload">
+      ${CHAR.portraitDataUrl? `<img class="portrait-preview" src="${CHAR.portraitDataUrl}">` : `<div class="portrait-preview-empty">${t('noImage')}</div>`}
+      <div>
+        <button class="btn btn-sm" id="pick-file" type="button">${t('uploadPortrait')}</button>
+        <input type="file" accept="image/*" id="portrait-input" style="display:none;">
+        ${CHAR.portraitDataUrl? `<div style="margin-top:6px;"><button class="btn btn-sm btn-ghost" id="remove-portrait">${t('remove')}</button></div>`:''}
+      </div>
+    </div>
+    <div class="grid grid-3">
+      <div class="field"><label>${t('height')}</label><input type="text" id="i-height" value="${info.height}" placeholder="6'1&quot;"></div>
+      <div class="field"><label>${t('weight')}</label><input type="text" id="i-weight" value="${info.weight}" placeholder="230 lb"></div>
+      <div class="field"><label>${t('alignment')}</label><input type="text" id="i-alignment" value="${info.alignment}"></div>
+    </div>
+    <div class="grid grid-3">
+      <div class="field"><label>${t('eyes')}</label><input type="text" id="i-eyes" value="${info.eyes}"></div>
+      <div class="field"><label>${t('hair')}</label><input type="text" id="i-hair" value="${info.hair}"></div>
+      <div class="field"><label>${t('skin')}</label><input type="text" id="i-skin" value="${info.skin}"></div>
+    </div>
+  </div>`);
+  p1.querySelector('#pick-file').addEventListener('click', ()=> p1.querySelector('#portrait-input').click());
+  p1.querySelector('#portrait-input').addEventListener('change', async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = async ()=>{
+      const resized = await resizeImage(reader.result, 300);
+      CHAR.portraitDataUrl = resized;
+      await saveChar(); activeTab='info'; render();
+    };
+    reader.readAsDataURL(file);
+  });
+  const removeBtn = p1.querySelector('#remove-portrait');
+  if(removeBtn) removeBtn.addEventListener('click', async ()=>{ CHAR.portraitDataUrl=null; await saveChar(); activeTab='info'; render(); });
+  ['height','weight','alignment','eyes','hair','skin'].forEach(f=>{
+    p1.querySelector(`#i-${f}`).addEventListener('change', async e=>{ info[f]=e.target.value; await saveChar(); });
+  });
+  wrap.appendChild(p1);
+
+  const p2 = el(`<div class="panel"><h3>${t('personality')}</h3>
+    <div class="field"><label>${t('personalityTraits')}</label><textarea id="i-personality">${info.personality}</textarea></div>
+    <div class="field"><label>${t('ideals')}</label><textarea id="i-ideals">${info.ideals}</textarea></div>
+    <div class="field"><label>${t('bonds')}</label><textarea id="i-bonds">${info.bonds}</textarea></div>
+    <div class="field"><label>${t('flaws')}</label><textarea id="i-flaws">${info.flaws}</textarea></div>
+  </div>`);
+  ['personality','ideals','bonds','flaws'].forEach(f=>{
+    p2.querySelector(`#i-${f}`).addEventListener('change', async e=>{ info[f]=e.target.value; await saveChar(); });
+  });
+  wrap.appendChild(p2);
+
+  const p3 = el(`<div class="panel"><h3>${t('backstory')}</h3>
+    <div class="field"><textarea id="i-backstory" style="min-height:140px;">${info.backstory}</textarea></div>
+  </div>`);
+  p3.querySelector('#i-backstory').addEventListener('change', async e=>{ info.backstory=e.target.value; await saveChar(); });
+  wrap.appendChild(p3);
+
+  const p4 = el(`<div class="panel"><h3>${t('pastPeople')}</h3><div id="past-list"></div>
+    <button class="btn btn-sm" id="add-past" style="margin-top:8px;">${t('addPerson')}</button></div>`);
+  const plist = p4.querySelector('#past-list');
+  if(info.pastCharacters.length===0){ plist.appendChild(el(`<div class="empty-note">${t('noPastPeople')}</div>`)); }
+  info.pastCharacters.forEach((pc,idx)=>{
+    plist.appendChild(el(`<div class="feature-item"><div class="fh"><span class="fname">${pc.name}</span><button class="icon-btn" data-idx="${idx}" title="${t('remove')}">\u2715</button></div><div class="fsrc">${pc.relation}</div><div class="fdesc">${pc.notes}</div></div>`));
+  });
+  plist.querySelectorAll('.icon-btn').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{ info.pastCharacters.splice(parseInt(btn.dataset.idx),1); await saveChar(); render(); });
+  });
+  p4.querySelector('#add-past').addEventListener('click', ()=>{ modalState={type:'addPastChar'}; render(); });
+  wrap.appendChild(p4);
+
+  return wrap;
+}
+
+function renderNotes(){
+  const wrap = document.createElement('div');
+
+  const p1 = el(`<div class="panel"><h3>${t('campaignLog')}</h3><div id="log-list"></div>
+    <button class="btn btn-sm" id="add-log" style="margin-top:8px;">${t('addEntry')}</button></div>`);
+  const llist = p1.querySelector('#log-list');
+  if(CHAR.notesLog.length===0){ llist.appendChild(el(`<div class="empty-note">${t('noLogEntries')}</div>`)); }
+  [...CHAR.notesLog].map((e,i)=>({...e,idx:i})).reverse().forEach(entry=>{
+    const row = el(`<div class="log-entry"><div class="le-head"><span class="le-title">${entry.title}</span><span class="le-date">${entry.date||''}</span></div><div class="le-text">${entry.text}</div><button class="icon-btn" data-idx="${entry.idx}" style="margin-top:4px;">${t('remove')}</button></div>`);
+    row.querySelector('.icon-btn').addEventListener('click', async ()=>{ CHAR.notesLog.splice(entry.idx,1); await saveChar(); render(); });
+    llist.appendChild(row);
+  });
+  p1.querySelector('#add-log').addEventListener('click', ()=>{ modalState={type:'addLog'}; render(); });
+  wrap.appendChild(p1);
+
+  const p2 = el(`<div class="panel"><h3>${t('npcs')}</h3><div id="npc-list"></div>
+    <button class="btn btn-sm" id="add-npc" style="margin-top:8px;">${t('addNpc')}</button></div>`);
+  const nlist = p2.querySelector('#npc-list');
+  if(CHAR.npcs.length===0){ nlist.appendChild(el(`<div class="empty-note">${t('noNpcs')}</div>`)); }
+  CHAR.npcs.forEach((n,idx)=>{
+    nlist.appendChild(el(`<div class="feature-item"><div class="fh"><span class="fname">${n.name}</span><button class="icon-btn" data-idx="${idx}" title="${t('remove')}">\u2715</button></div><div class="fsrc">${n.role}</div><div class="fdesc">${n.notes}</div></div>`));
+  });
+  nlist.querySelectorAll('.icon-btn').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{ CHAR.npcs.splice(parseInt(btn.dataset.idx),1); await saveChar(); render(); });
+  });
+  p2.querySelector('#add-npc').addEventListener('click', ()=>{ modalState={type:'addNpc'}; render(); });
+  wrap.appendChild(p2);
+
+  const p3 = el(`<div class="panel"><h3>${t('backupTitle')}</h3>
+    <div class="small" style="margin-bottom:10px;">${t('backupHint')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-sm" id="export-backup">${t('exportBtn')}</button>
+      <button class="btn btn-sm btn-ghost" id="import-backup-btn">${t('importBtn')}</button>
+      <input type="file" accept="application/json" id="import-backup-input" style="display:none;">
+    </div>
+    <div class="hint" id="import-error" style="display:none;color:#c65a3a;"></div>
+  </div>`);
+  p3.querySelector('#export-backup').addEventListener('click', exportBackup);
+  p3.querySelector('#import-backup-btn').addEventListener('click', ()=> p3.querySelector('#import-backup-input').click());
+  p3.querySelector('#import-backup-input').addEventListener('change', async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    try{ await importBackup(file); render(); }
+    catch(err){ const el2 = p3.querySelector('#import-error'); el2.textContent = t('importFailed'); el2.style.display='block'; }
+  });
+  wrap.appendChild(p3);
+
+  return wrap;
+}
+
+function renderLevelUp(){
+  const wrap = document.createElement('div');
+  if(CHAR.level>=20){
+    wrap.appendChild(el(`<div class="panel"><h3>${t('tabLevelup')}</h3><div class="empty-note">${t('ledgerComplete')}</div></div>`));
+  } else {
+    const nextLvl = CHAR.level+1;
+    const nextFeatures = FEATURES_BY_LEVEL[nextLvl] || [];
+    const p = el(`<div class="panel"><h3>${t('advanceTo')} ${nextLvl}</h3>
+      <div id="next-feat-preview"></div>
+      <button class="btn btn-primary" id="start-levelup" style="margin-top:14px;">${t('beginAdvancement')} ${nextLvl} ${t('advancementSuffix')}</button>
+    </div>`);
+    const preview = p.querySelector('#next-feat-preview');
+    if(nextFeatures.length===0){ preview.appendChild(el(`<div class="small">${t('noNewFeatures')}</div>`)); }
+    else{ nextFeatures.forEach(f=>{ preview.appendChild(el(`<div class="feature-item"><div class="fh"><span class="fname">${fName(f)}</span></div><div class="fsrc">${fSrc(f)}</div><div class="fdesc">${fDesc(f)}</div></div>`)); }); }
+    p.querySelector('#start-levelup').addEventListener('click', ()=>{
+      modalState = {type:'levelUp', step:'hp', nextLvl, hpChoice:null, expertisePicks:[], asiChoice:null};
+      render();
+    });
+    wrap.appendChild(p);
+  }
+
+  const hist = el(`<div class="panel"><h3>${t('advancementLog')}</h3><div id="asi-log"></div>
+    ${CHAR.level>1? `<button class="btn btn-sm btn-danger" id="revert-btn" style="margin-top:10px;">${t('revertTo')} ${CHAR.level-1}</button>` : ''}
+  </div>`);
+  const logWrap = hist.querySelector('#asi-log');
+  const entries = Object.entries(CHAR.asiHistory);
+  if(entries.length===0 && Object.keys(CHAR.expertiseByLevel).length===0){ logWrap.appendChild(el(`<div class="empty-note">${t('noAsiYet')}</div>`)); }
+  entries.sort((a,b)=>a[0]-b[0]).forEach(([lvl,entry])=>{
+    let desc = entry.type==='feat'? `${t('feat')}: ${entry.featName}` : Object.entries(entry.allocation).map(([k,v])=>`+${v} ${abilAbbr(k)}`).join(', ');
+    logWrap.appendChild(el(`<div class="skill-row"><span class="ab">Lv${lvl}</span><span class="nm">${desc}</span></div>`));
+  });
+  Object.entries(CHAR.expertiseByLevel).forEach(([lvl,picks])=>{
+    logWrap.appendChild(el(`<div class="skill-row"><span class="ab">Lv${lvl}</span><span class="nm">${t('expertiseLbl')} ${picks.map(k=>skillLabel(SKILLS.find(s=>s.key===k))).join(', ')}</span></div>`));
+  });
+  const revertBtn = hist.querySelector('#revert-btn');
+  if(revertBtn) revertBtn.addEventListener('click', ()=>{ modalState = {type:'revertConfirm'}; render(); });
+  wrap.appendChild(hist);
+
+  return wrap;
+}
+
+function renderModal(){
+  const overlay = el('<div class="modal-overlay"></div>');
+  const modal = document.createElement('div');
+  modal.className='modal';
+  overlay.appendChild(modal);
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay){ modalState=null; render(); } });
+
+  if(modalState.type==='addAttack'){
+    modal.innerHTML = `<h2>${t('addAttackTitle')}</h2><div class="sub">${t('addAttackSub')}</div>
+      <div class="field"><label>${t('weaponName')}</label><input type="text" id="m-name"></div>
+      <div class="grid grid-2">
+        <div class="field"><label>${t('abilityUsed')}</label><select id="m-ability"><option value="DEX">${t('finesse')}</option><option value="STR">${abilAbbr('STR')}</option></select></div>
+        <div class="field"><label>${t('proficientQ')}</label><select id="m-prof"><option value="yes">${t('yes')}</option><option value="no">${t('no')}</option></select></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="field"><label>${t('damageDice')}</label><input type="text" id="m-damage" placeholder="1d6"></div>
+        <div class="field"><label>${t('damageType')}</label><input type="text" id="m-dtype"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-primary" id="m-save">${t('add')}</button><button class="btn btn-ghost" id="m-cancel">${t('cancel')}</button></div>`;
+    modal.querySelector('#m-save').addEventListener('click', async ()=>{
+      const name = modal.querySelector('#m-name').value.trim() || 'Weapon';
+      const ability = modal.querySelector('#m-ability').value;
+      const proficient = modal.querySelector('#m-prof').value==='yes';
+      const damage = modal.querySelector('#m-damage').value.trim() || '1d6';
+      const damageType = modal.querySelector('#m-dtype').value.trim();
+      CHAR.attacks.push({name,ability,proficient,damage,damageType});
+      await saveChar(); modalState=null; render();
+    });
+    modal.querySelector('#m-cancel').addEventListener('click', ()=>{ modalState=null; render(); });
+  }
+
+  else if(modalState.type==='addItem'){
+    modal.innerHTML = `<h2>${t('addItemTitle')}</h2><div class="sub"></div>
+      <div class="field"><label>${t('itemName')}</label><input type="text" id="m-name"></div>
+      <div class="grid grid-3">
+        <div class="field"><label>${t('quantity')}</label><input type="number" min="1" id="m-qty" value="1"></div>
+        <div class="field"><label>${t('weightEach')}</label><input type="number" min="0" step="0.1" id="m-weight" value="0"></div>
+        <div class="field"><label>${t('equippedQ')}</label><select id="m-equipped"><option value="no">${t('no')}</option><option value="yes">${t('yes')}</option></select></div>
+      </div>
+      <div class="field"><label>${t('notesOpt')}</label><input type="text" id="m-notes"></div>
+      <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-primary" id="m-save">${t('add')}</button><button class="btn btn-ghost" id="m-cancel">${t('cancel')}</button></div>`;
+    modal.querySelector('#m-save').addEventListener('click', async ()=>{
+      const name = modal.querySelector('#m-name').value.trim();
+      if(!name) return;
+      const qty = parseInt(modal.querySelector('#m-qty').value)||1;
+      const weight = parseFloat(modal.querySelector('#m-weight').value)||0;
+      const equipped = modal.querySelector('#m-equipped').value==='yes';
+      const notes = modal.querySelector('#m-notes').value.trim();
+      CHAR.inventory.push({name,qty,weight,equipped,notes});
+      await saveChar(); modalState=null; render();
+    });
+    modal.querySelector('#m-cancel').addEventListener('click', ()=>{ modalState=null; render(); });
+  }
+
+  else if(modalState.type==='addPastChar'){
+    modal.innerHTML = `<h2>${t('addPersonTitle')}</h2><div class="sub">${t('addPersonSub')}</div>
+      <div class="field"><label>${t('itemName')==='Item name'?'Name':'Nombre'}</label><input type="text" id="m-name"></div>
+      <div class="field"><label>${t('relation')}</label><input type="text" id="m-relation"></div>
+      <div class="field"><label>${t('notesLbl')}</label><textarea id="m-notes"></textarea></div>
+      <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-primary" id="m-save">${t('add')}</button><button class="btn btn-ghost" id="m-cancel">${t('cancel')}</button></div>`;
+    modal.querySelector('#m-save').addEventListener('click', async ()=>{
+      const name = modal.querySelector('#m-name').value.trim();
+      if(!name) return;
+      CHAR.info.pastCharacters.push({name, relation: modal.querySelector('#m-relation').value.trim(), notes: modal.querySelector('#m-notes').value.trim()});
+      await saveChar(); modalState=null; render();
+    });
+    modal.querySelector('#m-cancel').addEventListener('click', ()=>{ modalState=null; render(); });
+  }
+
+  else if(modalState.type==='addLog'){
+    const today = new Date().toISOString().slice(0,10);
+    modal.innerHTML = `<h2>${t('addLogTitle')}</h2><div class="sub">${t('addLogSub')}</div>
+      <div class="grid grid-2">
+        <div class="field"><label>${t('title')}</label><input type="text" id="m-title"></div>
+        <div class="field"><label>${t('date')}</label><input type="date" id="m-date" value="${today}"></div>
+      </div>
+      <div class="field"><label>${t('notesLbl')}</label><textarea id="m-text" style="min-height:110px;"></textarea></div>
+      <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-primary" id="m-save">${t('add')}</button><button class="btn btn-ghost" id="m-cancel">${t('cancel')}</button></div>`;
+    modal.querySelector('#m-save').addEventListener('click', async ()=>{
+      const title = modal.querySelector('#m-title').value.trim();
+      if(!title) return;
+      CHAR.notesLog.push({title, date: modal.querySelector('#m-date').value, text: modal.querySelector('#m-text').value.trim()});
+      await saveChar(); modalState=null; render();
+    });
+    modal.querySelector('#m-cancel').addEventListener('click', ()=>{ modalState=null; render(); });
+  }
+
+  else if(modalState.type==='addNpc'){
+    modal.innerHTML = `<h2>${t('addNpcTitle')}</h2><div class="sub"></div>
+      <div class="field"><label>${t('itemName')==='Item name'?'Name':'Nombre'}</label><input type="text" id="m-name"></div>
+      <div class="field"><label>${t('roleRelation')}</label><input type="text" id="m-role"></div>
+      <div class="field"><label>${t('notesLbl')}</label><textarea id="m-notes"></textarea></div>
+      <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-primary" id="m-save">${t('add')}</button><button class="btn btn-ghost" id="m-cancel">${t('cancel')}</button></div>`;
+    modal.querySelector('#m-save').addEventListener('click', async ()=>{
+      const name = modal.querySelector('#m-name').value.trim();
+      if(!name) return;
+      CHAR.npcs.push({name, role: modal.querySelector('#m-role').value.trim(), notes: modal.querySelector('#m-notes').value.trim()});
+      await saveChar(); modalState=null; render();
+    });
+    modal.querySelector('#m-cancel').addEventListener('click', ()=>{ modalState=null; render(); });
+  }
+
+  else if(modalState.type==='revertConfirm'){
+    modal.innerHTML = `<h2>${t('revertTo')} ${CHAR.level-1}?</h2><div class="sub">${t('revertConfirmSub')} ${CHAR.level}.</div>
+      <div style="display:flex;gap:8px;margin-top:14px;"><button class="btn btn-danger" id="do-revert">${t('revert')}</button><button class="btn btn-ghost" id="m-cancel">${t('cancel')}</button></div>`;
+    modal.querySelector('#do-revert').addEventListener('click', async ()=>{
+      const lvl = CHAR.level;
+      CHAR.hpRolls.pop();
+      delete CHAR.asiHistory[lvl];
+      delete CHAR.expertiseByLevel[lvl];
+      CHAR.level = lvl-1;
+      const newMax = maxHP();
+      if(CHAR.currentHP!==null) CHAR.currentHP = Math.min(CHAR.currentHP, newMax);
+      await saveChar(); modalState=null; activeTab='levelup'; render();
+    });
+    modal.querySelector('#m-cancel').addEventListener('click', ()=>{ modalState=null; render(); });
+  }
+
+  else if(modalState.type==='levelUp'){ renderLevelUpModal(modal); }
+
+  return overlay;
+}
+
+function renderLevelUpModal(modal){
+  const st = modalState;
+  const feats = FEATURES_BY_LEVEL[st.nextLvl] || [];
+  const needsExpertise = feats.some(f=>f.expertise);
+  const needsAsi = feats.some(f=>f.asi);
+
+  if(st.step==='hp'){
+    modal.innerHTML = `<h2>Lv ${st.nextLvl} \u2014 ${t('lvlUpHp')}</h2><div class="sub">${t('lvlUpHpSub')}</div>
+      <div class="choice-list">
+        <div class="choice-opt selected" data-v="avg"><input type="radio" name="hp" checked><span>${t('takeAvg')}</span></div>
+        <div class="choice-opt" data-v="roll"><input type="radio" name="hp"><span>${t('enterRoll')}</span></div>
+      </div>
+      <div class="field" id="roll-input-wrap" style="display:none;margin-top:10px;"><label>${t('rolledValue')}</label><input type="number" id="hp-roll-val" min="1" max="8" value="5"></div>
+      <div style="display:flex;gap:8px;margin-top:16px;"><button class="btn btn-primary" id="next">${t('next')}</button><button class="btn btn-ghost" id="cancel">${t('cancel')}</button></div>`;
+    modal.querySelectorAll('.choice-opt').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        modal.querySelectorAll('.choice-opt').forEach(o=>{o.classList.remove('selected');o.querySelector('input').checked=false;});
+        opt.classList.add('selected'); opt.querySelector('input').checked=true;
+        modal.querySelector('#roll-input-wrap').style.display = opt.dataset.v==='roll'?'block':'none';
+      });
+    });
+    modal.querySelector('#next').addEventListener('click', ()=>{
+      const chosen = modal.querySelector('.choice-opt.selected').dataset.v;
+      let dieResult = chosen==='avg'? 5 : Math.max(1,Math.min(8, parseInt(modal.querySelector('#hp-roll-val').value)||5));
+      st.hpChoice = dieResult;
+      if(needsExpertise){ st.step='expertise'; } else if(needsAsi){ st.step='asi'; } else { st.step='confirm'; }
+      render();
+    });
+    modal.querySelector('#cancel').addEventListener('click', ()=>{ modalState=null; render(); });
+  }
+
+  else if(st.step==='expertise'){
+    const eligible = SKILLS.filter(s=> isProficient(s.key) && !isExpert(s.key));
+    modal.innerHTML = `<h2>Lv ${st.nextLvl} \u2014 ${t('lvlUpExpertise')}</h2><div class="sub">${t('lvlUpExpertiseSub')}</div>
+      <div class="choice-list" id="exp-list"></div>
+      <div class="hint" id="exp-hint">0 / 2 ${t('selected')}</div>
+      <div style="display:flex;gap:8px;margin-top:16px;"><button class="btn btn-primary" id="next" disabled>${t('next')}</button><button class="btn btn-ghost" id="cancel">${t('cancel')}</button></div>`;
+    const list = modal.querySelector('#exp-list');
+    eligible.forEach(s=>{
+      const opt = el(`<div class="choice-opt" data-k="${s.key}"><input type="checkbox"><span>${skillLabel(s)}</span></div>`);
+      opt.addEventListener('click', ()=>{
+        const idx = st.expertisePicks.indexOf(s.key);
+        if(idx>=0){ st.expertisePicks.splice(idx,1); opt.classList.remove('selected'); opt.querySelector('input').checked=false; }
+        else if(st.expertisePicks.length<2){ st.expertisePicks.push(s.key); opt.classList.add('selected'); opt.querySelector('input').checked=true; }
+        modal.querySelector('#exp-hint').textContent = `${st.expertisePicks.length} / 2 ${t('selected')}`;
+        modal.querySelector('#next').disabled = st.expertisePicks.length!==2;
+      });
+      list.appendChild(opt);
+    });
+    if(eligible.length<2){
+      modal.querySelector('#exp-hint').textContent = t('notEnough');
+      modal.querySelector('#next').disabled = false;
+    }
+    modal.querySelector('#next').addEventListener('click', ()=>{ if(needsAsi){ st.step='asi'; } else { st.step='confirm'; } render(); });
+    modal.querySelector('#cancel').addEventListener('click', ()=>{ modalState=null; render(); });
+  }
+
+  else if(st.step==='asi'){
+    modal.innerHTML = `<h2>Lv ${st.nextLvl} \u2014 ${t('lvlUpAsi')}</h2><div class="sub">${t('lvlUpAsiSub')}</div>
+      <div class="choice-list">
+        <div class="choice-opt selected" data-v="one"><input type="radio" name="asi" checked><span>${t('plusTwoOne')}</span></div>
+        <div class="choice-opt" data-v="two"><input type="radio" name="asi"><span>${t('plusOneTwo')}</span></div>
+        <div class="choice-opt" data-v="feat"><input type="radio" name="asi"><span>${t('takeFeat')}</span></div>
+      </div>
+      <div id="asi-detail" style="margin-top:12px;"></div>
+      <div style="display:flex;gap:8px;margin-top:16px;"><button class="btn btn-primary" id="next">${t('next')}</button><button class="btn btn-ghost" id="cancel">${t('cancel')}</button></div>`;
+    const detail = modal.querySelector('#asi-detail');
+    function renderDetail(m2){
+      detail.innerHTML='';
+      if(m2==='one'){
+        detail.appendChild(el(`<div class="field"><label>${t('abilityScore')}</label><select id="asi-a1">${ABILS.map(a=>`<option value="${a}">${abilAbbr(a)}</option>`).join('')}</select></div>`));
+      } else if(m2==='two'){
+        detail.appendChild(el(`<div class="grid grid-2">
+          <div class="field"><label>${t('ability1')}</label><select id="asi-a1">${ABILS.map(a=>`<option value="${a}">${abilAbbr(a)}</option>`).join('')}</select></div>
+          <div class="field"><label>${t('ability2')}</label><select id="asi-a2">${ABILS.map((a,i)=>`<option value="${a}" ${i===1?'selected':''}>${abilAbbr(a)}</option>`).join('')}</select></div>
+        </div>`));
+      } else {
+        detail.appendChild(el(`<div class="field"><label>${t('featName')}</label><input type="text" id="asi-feat" placeholder="${t('featPh')}"></div>`));
+      }
+    }
+    renderDetail('one');
+    modal.querySelectorAll('.choice-opt').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        modal.querySelectorAll('.choice-opt').forEach(o=>{o.classList.remove('selected');o.querySelector('input').checked=false;});
+        opt.classList.add('selected'); opt.querySelector('input').checked=true;
+        renderDetail(opt.dataset.v);
+      });
+    });
+    modal.querySelector('#next').addEventListener('click', ()=>{
+      const m2 = modal.querySelector('.choice-opt.selected').dataset.v;
+      if(m2==='one'){ st.asiChoice = {type:'asi', allocation:{[modal.querySelector('#asi-a1').value]:2}}; }
+      else if(m2==='two'){
+        const a1 = modal.querySelector('#asi-a1').value, a2 = modal.querySelector('#asi-a2').value;
+        const alloc = {}; alloc[a1]=(alloc[a1]||0)+1; alloc[a2]=(alloc[a2]||0)+1;
+        st.asiChoice = {type:'asi', allocation:alloc};
+      } else { st.asiChoice = {type:'feat', featName: modal.querySelector('#asi-feat').value.trim() || 'Unnamed Feat'}; }
+      st.step='confirm'; render();
+    });
+    modal.querySelector('#cancel').addEventListener('click', ()=>{ modalState=null; render(); });
+  }
+
+  else if(st.step==='confirm'){
+    modal.innerHTML = `<h2>${t('confirmLevel')} ${st.nextLvl}</h2><div class="sub">${t('reviewBefore')}</div>
+      <div class="skill-row"><span class="nm">${t('hpRoll')}</span><span class="bonus">${st.hpChoice}</span></div>
+      ${st.expertisePicks.length? `<div class="skill-row"><span class="nm">${t('newExpertise')}</span><span class="bonus">${st.expertisePicks.map(k=>skillLabel(SKILLS.find(s=>s.key===k))).join(', ')}</span></div>`:''}
+      ${st.asiChoice? `<div class="skill-row"><span class="nm">${st.asiChoice.type==='feat'?t('feat'):t('abilityIncrease')}</span><span class="bonus">${st.asiChoice.type==='feat'? st.asiChoice.featName : Object.entries(st.asiChoice.allocation).map(([k,v])=>`+${v} ${abilAbbr(k)}`).join(', ')}</span></div>`:''}
+      <hr class="divider">
+      <div style="display:flex;gap:8px;"><button class="btn btn-primary" id="finish">${t('finishAdvance')}</button><button class="btn btn-ghost" id="cancel">${t('cancel')}</button></div>`;
+    modal.querySelector('#finish').addEventListener('click', async ()=>{
+      CHAR.level = st.nextLvl;
+      CHAR.hpRolls.push(st.hpChoice);
+      if(st.expertisePicks.length){ CHAR.expertiseByLevel[st.nextLvl] = st.expertisePicks; }
+      if(st.asiChoice){ CHAR.asiHistory[st.nextLvl] = st.asiChoice; }
+      if(CHAR.currentHP!==null){ CHAR.currentHP = Math.min(maxHP(), CHAR.currentHP + st.hpChoice + abilityMod('CON')); }
+      await saveChar();
+      modalState=null; activeTab='overview'; render();
+    });
+    modal.querySelector('#cancel').addEventListener('click', ()=>{ modalState=null; render(); });
+  }
+}
+
+function renderSetup(){
+  const wrap = document.createElement('div');
+  wrap.appendChild(el(`<div class="masthead"><div class="file-label">${t('newLedger')}</div><h1 class="char-name">${t('intake')}</h1><div class="char-sub">${t('intakeSub')}</div></div>`));
+
+  const p1 = el(`<div class="panel">
+    <div class="setup-step-label">${t('step1')}</div>
+    <div class="field"><label>${t('charName')}</label><input type="text" id="s-name" placeholder="${t('charNamePh')}"></div>
+    <div class="field"><label>${t('background')}</label><select id="s-bg">${BACKGROUNDS.map(b=>`<option value="${b.name}">${bgName(b)}</option>`).join('')}</select></div>
+  </div>`);
+  wrap.appendChild(p1);
+
+  const p2 = el(`<div class="panel">
+    <div class="setup-step-label">${t('step2')}</div>
+    <div class="hint" style="margin-bottom:10px;">${t('step2Hint')}</div>
+    <div class="grid grid-3" id="s-scores"></div>
+  </div>`);
+  const sgrid = p2.querySelector('#s-scores');
+  ABILS.forEach(a=>{ sgrid.appendChild(el(`<div class="field"><label>${abilAbbr(a)}</label><input type="number" min="1" max="20" value="10" data-abil="${a}"></div>`)); });
+  wrap.appendChild(p2);
+
+  const p3 = el(`<div class="panel">
+    <div class="setup-step-label">${t('step3')}</div>
+    <div class="hint" style="margin-bottom:10px;">${t('step3Hint')}</div>
+    <div class="choice-list" id="s-skills"></div>
+    <div class="hint" id="s-skills-count">0 / 4 ${t('selCount')}</div>
+  </div>`);
+  const skillList = p3.querySelector('#s-skills');
+  const chosenSkills = [];
+  ROGUE_SKILL_CHOICES.forEach(key=>{
+    const s = SKILLS.find(sk=>sk.key===key);
+    const opt = el(`<div class="choice-opt" data-k="${key}"><input type="checkbox"><span>${skillLabel(s)} <span class="small">(${abilAbbr(s.ability)})</span></span></div>`);
+    opt.addEventListener('click', ()=>{
+      const idx = chosenSkills.indexOf(key);
+      if(idx>=0){ chosenSkills.splice(idx,1); opt.classList.remove('selected'); opt.querySelector('input').checked=false; }
+      else if(chosenSkills.length<4){ chosenSkills.push(key); opt.classList.add('selected'); opt.querySelector('input').checked=true; }
+      p3.querySelector('#s-skills-count').textContent = `${chosenSkills.length} / 4 ${t('selCount')}`;
+    });
+    skillList.appendChild(opt);
+  });
+  wrap.appendChild(p3);
+
+  const p4 = el(`<div class="panel">
+    <div class="setup-step-label">${t('step4')}</div>
+    <div class="hint" style="margin-bottom:10px;">${t('step4Hint')}</div>
+    <div class="choice-list" id="s-expertise"></div>
+    <div class="hint" id="s-exp-count">0 / 2 ${t('selCount')}</div>
+  </div>`);
+  const expertiseList = p4.querySelector('#s-expertise');
+  const chosenExpertise = [];
+  function rebuildExpertiseOptions(){
+    expertiseList.innerHTML='';
+    const bg = BACKGROUNDS.find(b=>b.name===p1.querySelector('#s-bg').value);
+    const pool = Array.from(new Set([...chosenSkills, ...bg.skills, 'intimidation', 'thievesTools']));
+    for(let i=chosenExpertise.length-1;i>=0;i--){ if(!pool.includes(chosenExpertise[i])) chosenExpertise.splice(i,1); }
+    pool.forEach(key=>{
+      const s = SKILLS.find(sk=>sk.key===key);
+      const isSel = chosenExpertise.includes(key);
+      const opt = el(`<div class="choice-opt ${isSel?'selected':''}" data-k="${key}"><input type="checkbox" ${isSel?'checked':''}><span>${skillLabel(s)}</span></div>`);
+      opt.addEventListener('click', ()=>{
+        const idx = chosenExpertise.indexOf(key);
+        if(idx>=0){ chosenExpertise.splice(idx,1); opt.classList.remove('selected'); opt.querySelector('input').checked=false; }
+        else if(chosenExpertise.length<2){ chosenExpertise.push(key); opt.classList.add('selected'); opt.querySelector('input').checked=true; }
+        p4.querySelector('#s-exp-count').textContent = `${chosenExpertise.length} / 2 ${t('selCount')}`;
+      });
+      expertiseList.appendChild(opt);
+    });
+    p4.querySelector('#s-exp-count').textContent = `${chosenExpertise.length} / 2 ${t('selCount')}`;
+  }
+  rebuildExpertiseOptions();
+  p1.querySelector('#s-bg').addEventListener('change', ()=>{ chosenExpertise.length=0; rebuildExpertiseOptions(); p4.querySelector('#s-exp-count').textContent=`0 / 2 ${t('selCount')}`; });
+  skillList.addEventListener('click', rebuildExpertiseOptions);
+  wrap.appendChild(p4);
+
+  const p5 = el(`<div class="panel">
+    <div class="setup-step-label">${t('step5')}</div>
+    <div class="hint" style="margin-bottom:10px;">${t('step5Hint')}</div>
+    <div class="field"><label>${t('startingGold')}</label><input type="number" min="0" id="s-gold" value="100"></div>
+  </div>`);
+  wrap.appendChild(p5);
+
+  const warn = el(`<div class="warn-box" id="s-warn" style="display:none;">${t('warnSetup')}</div>`);
+  wrap.appendChild(warn);
+
+  const submitBtn = el(`<button class="btn btn-primary" style="width:100%;padding:14px;">${t('openLedger')}</button>`);
+  submitBtn.addEventListener('click', async ()=>{
+    const name = p1.querySelector('#s-name').value.trim();
+    const bg = p1.querySelector('#s-bg').value;
+    if(!name || chosenSkills.length!==4 || chosenExpertise.length!==2){ warn.style.display='block'; return; }
+    warn.style.display='none';
+    const bgData = BACKGROUNDS.find(b=>b.name===bg);
+    CHAR.name = name;
+    CHAR.background = bg;
+    ABILS.forEach(a=>{ CHAR.baseScores[a] = parseInt(sgrid.querySelector(`[data-abil="${a}"]`).value)||10; });
+    CHAR.proficientSkills = Array.from(new Set(['intimidation','thievesTools',...chosenSkills,...bgData.skills]));
+    CHAR.baseExpertise = chosenExpertise;
+    CHAR.currency.gp = parseInt(p5.querySelector('#s-gold').value)||0;
+    CHAR.hpRolls = [8];
+    CHAR.ac = 10 + abilityMod('DEX');
+    CHAR.currentHP = null;
+    CHAR.setupComplete = true;
+    await saveChar();
+    render();
+  });
+  wrap.appendChild(submitBtn);
+
+  return wrap;
+}
+
+async function init(){ await loadChar(); render(); }
+init();
+
+if('serviceWorker' in navigator && !hasClaudeStorage()){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>
